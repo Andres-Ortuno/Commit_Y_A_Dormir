@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Pedidos - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+{% set colores = {'pendiente': 'warning', 'en preparación': 'info', 'entregado': 'success'} %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Pedidos</h1>
+    <a class="btn btn-primary" href="{{ url_for('pedidos.nuevo') }}">Nuevo pedido</a>
+</div>
+
+<div class="mb-3">
+    <a class="btn btn-sm {{ 'btn-dark' if not estado_actual else 'btn-outline-dark' }}"
+       href="{{ url_for('pedidos.listar') }}">Todos</a>
+    {% for e in estados %}
+    <a class="btn btn-sm {{ 'btn-dark' if estado_actual == e else 'btn-outline-dark' }}"
+       href="{{ url_for('pedidos.listar', estado=e) }}">{{ e|capitalize }}</a>
+    {% endfor %}
+</div>
+
+{% if pedidos %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Mesa</th>
+                <th>Platos</th>
+                <th class="text-end">Total</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pedidos %}
+            <tr>
+                <td>{{ p.fecha.strftime('%d/%m/%Y %H:%M') if p.fecha.strftime is defined else (p.fecha or '-') }}</td>
+                <td>{{ p.cliente }}</td>
+                <td>{{ p.mesa }}</td>
+                <td>
+                    {% for item in p.platos %}
+                    <div>{{ item.cantidad }} x {{ item.nombre }}</div>
+                    {% endfor %}
+                </td>
+                <td class="text-end">{{ '%.2f'|format(p.total) }}</td>
+                <td><span class="badge text-bg-{{ colores.get(p.estado, 'secondary') }}">{{ p.estado }}</span></td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('pedidos.editar', pedido_id=p.id) }}">Editar</a>
+                    <form class="d-inline" method="post" action="{{ url_for('pedidos.eliminar', pedido_id=p.id) }}"
+                          onsubmit="return confirm('¿Eliminar este pedido?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+    {% if estado_actual %}No hay pedidos en estado "{{ estado_actual }}".{% else %}Todavía no hay pedidos. Crea el primero con "Nuevo pedido".{% endif %}
+</div>
+{% endif %}
+{% endblock %}

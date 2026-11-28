@@ -1,22 +1,29 @@
-# TODO (Andres): modelo de Pedido (colección 'pedidos')
+from datetime import datetime
+
+# Colección 'pedidos'
 ESTADOS = ['pendiente', 'en preparación', 'entregado']
 
 
+def calcular_total(items):
+    """Suma cantidad x precio_unitario de cada plato del pedido."""
+    return round(sum(i['cantidad'] * i['precio_unitario'] for i in items), 2)
+
+
 class Pedido:
-    def __init__(self, cliente_id, mesa_id, platos, total, fecha, estado='pendiente'):
-        self.cliente_id = cliente_id    # _id de un Cliente (como texto)
-        self.mesa_id = mesa_id          # _id de una Mesa (como texto)
-        self.platos = platos            # lista de _id de Plato (como texto)
-        self.total = total
-        self.fecha = fecha
+    def __init__(self, cliente_id, mesa_id, items, estado='pendiente', fecha=None):
+        self.cliente_id = cliente_id      # ObjectId de un Cliente
+        self.mesa_id = mesa_id            # ObjectId de una Mesa
+        self.items = items                # [{'plato_id', 'cantidad', 'precio_unitario'}]
+        self.total = calcular_total(items)
         self.estado = estado
+        self.fecha = fecha or datetime.now()
 
     def toDBCollection(self):
         return {
             'cliente_id': self.cliente_id,
             'mesa_id': self.mesa_id,
-            'platos': self.platos,
+            'items': self.items,
             'total': self.total,
-            'fecha': self.fecha,
-            'estado': self.estado
+            'estado': self.estado,
+            'fecha': self.fecha
         }
