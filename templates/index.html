@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">commit-y-a-dormir</h1>
+<p class="lead">Gestiona los clientes, las mesas, el menú y los pedidos del restaurante.</p>
+
+<div class="row row-cols-1 row-cols-md-2 g-3 mt-2">
+    <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('pedidos.listar') }}">Pedidos</a></div>
+    <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('mesas.listar') }}">Mesas</a></div>
+    <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('platos.listar') }}">Platos</a></div>
+    <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('clientes.listar') }}">Clientes</a></div>
+</div>
+{% endblock %}
