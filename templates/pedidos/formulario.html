@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">{{ titulo }}</h1>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{{ accion }}">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label" for="cliente_id">Cliente</label>
+            <select class="form-select" id="cliente_id" name="cliente_id" required>
+                <option value="">Elige un cliente</option>
+                {% for c in clientes %}
+                <option value="{{ c._id }}" {{ 'selected' if c._id|string == form.cliente_id }}>{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label" for="mesa_id">Mesa</label>
+            <select class="form-select" id="mesa_id" name="mesa_id" required>
+                <option value="">Elige una mesa</option>
+                {% for m in mesas %}
+                <option value="{{ m._id }}" {{ 'selected' if m._id|string == form.mesa_id }}>
+                    Mesa {{ m.numero }} - {{ m.capacidad }} personas ({{ m.estado }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label" for="estado">Estado</label>
+            <select class="form-select" id="estado" name="estado">
+                {% for e in estados %}
+                <option value="{{ e }}" {{ 'selected' if e == form.estado }}>{{ e|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <h2 class="h5">Platos</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Plato</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Precio</th>
+                    <th style="width: 120px;">Cantidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plato in platos %}
+                {% if plato.get('disponible', True) or form.cantidades.get(plato._id|string) is not none %}
+                <tr>
+                    <td>{{ plato.nombre }}</td>
+                    <td>{{ plato.categoria }}</td>
+                    <td class="text-end">{{ plato.precio }}</td>
+                    <td>
+                        <input class="form-control" type="number" min="0" max="99"
+                               name="cantidad_{{ plato._id }}"
+                               value="{{ form.cantidades.get(plato._id|string, 0) }}"
+                               aria-label="Cantidad de {{ plato.nombre }}">
+                    </td>
+                </tr>
+                {% endif %}
+                {% else %}
+                <tr><td colspan="4">Primero hay que registrar platos en el menú.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="text-muted">El total se calcula al guardar, con el precio de cada plato.</p>
+
+    <button class="btn btn-primary" type="submit">Guardar pedido</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('pedidos.listar') }}">Cancelar</a>
+</form>
+{% endblock %}
