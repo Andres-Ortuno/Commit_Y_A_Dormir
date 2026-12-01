@@ -5,10 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}commit-y-a-dormir{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    {# TODO (Gonzalo): estilos propios del proyecto #}
+    <link href="{{ url_for('static', filename='css/estilos.css') }}" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+    {% macro enlace(seccion, etiqueta) %}
+    {% set activo = (request.endpoint or '').startswith(seccion ~ '.') %}
+    <li class="nav-item">
+        <a class="nav-link{{ ' active' if activo }}" {% if activo %}aria-current="page"{% endif %}
+           href="{{ url_for(seccion ~ '.listar') }}">{{ etiqueta }}</a>
+    </li>
+    {% endmacro %}
+
+    <nav class="navbar navbar-expand-lg navbar-restaurante" data-bs-theme="dark">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('home') }}">commit-y-a-dormir</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
@@ -17,10 +25,10 @@
             </button>
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('clientes.listar') }}">Clientes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('mesas.listar') }}">Mesas</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('platos.listar') }}">Platos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{{ url_for('pedidos.listar') }}">Pedidos</a></li>
+                    {{ enlace('clientes', 'Clientes') }}
+                    {{ enlace('mesas', 'Mesas') }}
+                    {{ enlace('platos', 'Platos') }}
+                    {{ enlace('pedidos', 'Pedidos') }}
                 </ul>
             </div>
         </div>
@@ -29,6 +37,10 @@
     <main class="container my-4">
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="pie">
+        <div class="container">commit-y-a-dormir · Andres, Benjamin, Gonzalo y Sebastian</div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

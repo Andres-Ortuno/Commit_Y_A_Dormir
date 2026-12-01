@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Página no encontrada - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="pagina-error text-center">
+    <div>
+        <p class="codigo-error mb-2">404</p>
+        <h1 class="h3 mb-3">No encontramos esa página</h1>
+        <p class="text-muted mb-4">La dirección no existe o el registro ya fue eliminado.</p>
+        <a class="btn btn-primary" href="{{ url_for('home') }}">Volver al inicio</a>
+    </div>
+</div>
+{% endblock %}
