@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">{{ titulo }}</h1>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{{ accion }}" class="row g-3" style="max-width: 640px;">
+    <div class="col-md-4">
+        <label class="form-label" for="numero">Número de mesa</label>
+        <input class="form-control" type="number" min="1" id="numero" name="numero" value="{{ form.numero }}" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="capacidad">Capacidad</label>
+        <input class="form-control" type="number" min="1" max="50" id="capacidad" name="capacidad" value="{{ form.capacidad }}" required>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="estado">Estado</label>
+        <select class="form-select" id="estado" name="estado" required>
+            {% for e in estados %}
+            <option value="{{ e }}" {{ 'selected' if e == form.estado }}>{{ e|capitalize }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">Guardar mesa</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('mesas.listar') }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}

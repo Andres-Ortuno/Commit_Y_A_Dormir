@@ -1,4 +1,4 @@
-# TODO (Benjamin): modelo de Mesa (colección 'mesas')
+# Colección 'mesas'
 ESTADOS = ['libre', 'ocupada', 'reservada']
 
 

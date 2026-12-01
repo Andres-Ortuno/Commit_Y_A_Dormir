@@ -1,13 +1,13 @@
-# TODO (Gonzalo): modelo de Cliente (colección 'clientes')
+# Colección 'clientes'
 class Cliente:
-    def __init__(self, nombre, telefono, correo):
+    def __init__(self, nombre, telefono, email):
         self.nombre = nombre
         self.telefono = telefono
-        self.correo = correo
+        self.email = email
 
     def toDBCollection(self):
         return {
             'nombre': self.nombre,
             'telefono': self.telefono,
-            'correo': self.correo
+            'email': self.email
         }
