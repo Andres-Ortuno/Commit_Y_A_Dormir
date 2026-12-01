@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Clientes</h1>
+    <a class="btn btn-primary" href="{{ url_for('clientes.nuevo') }}">Nuevo cliente</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if clientes %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for c in clientes %}
+            <tr>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.telefono }}</td>
+                <td>{{ c.email }}</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('clientes.editar', cliente_id=c._id|string) }}">Editar</a>
+                    <form class="d-inline" method="post" action="{{ url_for('clientes.eliminar', cliente_id=c._id|string) }}"
+                          onsubmit="return confirm('¿Eliminar a este cliente?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">Todavía no hay clientes. Crea el primero con "Nuevo cliente".</div>
+{% endif %}
+{% endblock %}

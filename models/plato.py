@@ -1,4 +1,7 @@
-# TODO (Sebastian): modelo de Plato (colección 'platos')
+# Colección 'platos'
+CATEGORIAS = ['Entrada', 'Plato fuerte', 'Postre', 'Bebida']
+
+
 class Plato:
     def __init__(self, nombre, descripcion, precio, categoria, disponible=True):
         self.nombre = nombre

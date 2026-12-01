@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Platos - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Platos</h1>
+    <a class="btn btn-primary" href="{{ url_for('platos.nuevo') }}">Nuevo plato</a>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if platos %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th>Disponible</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for p in platos %}
+            <tr>
+                <td>
+                    {{ p.nombre }}
+                    {% if p.descripcion %}<div class="small text-muted">{{ p.descripcion }}</div>{% endif %}
+                </td>
+                <td>{{ p.categoria }}</td>
+                <td class="text-end">{{ '%.2f'|format(p.precio|float) }}</td>
+                <td>
+                    {% if p.get('disponible', True) %}
+                    <span class="badge text-bg-success">Sí</span>
+                    {% else %}
+                    <span class="badge text-bg-secondary">No</span>
+                    {% endif %}
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('platos.editar', plato_id=p._id|string) }}">Editar</a>
+                    <form class="d-inline" method="post" action="{{ url_for('platos.eliminar', plato_id=p._id|string) }}"
+                          onsubmit="return confirm('¿Eliminar este plato?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">Todavía no hay platos. Crea el primero con "Nuevo plato".</div>
+{% endif %}
+{% endblock %}
