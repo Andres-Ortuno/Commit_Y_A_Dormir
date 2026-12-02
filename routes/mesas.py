@@ -104,18 +104,28 @@ def editar(mesa_id):
     return _mostrar_formulario('Editar mesa', accion, form)
 
 
-@mesas_bp.route('/<mesa_id>/eliminar', methods=['POST'])
+@mesas_bp.route('/<mesa_id>/eliminar', methods=['GET', 'POST'])
 def eliminar(mesa_id):
-    """DELETE: elimina la mesa (si no tiene pedidos)."""
+    """DELETE: GET muestra la confirmación y POST elimina (si la mesa no tiene pedidos)."""
     db = dbConnection()
     oid = _objectid(mesa_id)
     mesa = db['mesas'].find_one({'_id': oid}) if oid else None
     if mesa is None:
         abort(404)
 
+    numero = mesa.get('numero', '')
+    bloqueo = None
     if db['pedidos'].find_one({'mesa_id': oid}) is not None:
-        return _mostrar_lista(db, 'No se puede eliminar la mesa %s: tiene pedidos registrados.'
-                              % mesa.get('numero', ''))
+        bloqueo = 'No se puede eliminar la mesa %s: tiene pedidos registrados.' % numero
 
-    db['mesas'].delete_one({'_id': oid})
-    return redirect(url_for('mesas.listar'))
+    if request.method == 'POST' and bloqueo is None:
+        db['mesas'].delete_one({'_id': oid})
+        return redirect(url_for('mesas.listar'))
+
+    return render_template('confirmar_eliminar.html', titulo='Eliminar mesa',
+                           pregunta='¿Seguro que quieres eliminar la mesa %s?' % numero,
+                           detalles=['Capacidad: %s personas' % mesa.get('capacidad', ''),
+                                     'Estado: %s' % mesa.get('estado', '')],
+                           bloqueo=bloqueo,
+                           accion=url_for('mesas.eliminar', mesa_id=mesa_id),
+                           volver=url_for('mesas.listar')), (409 if bloqueo and request.method == 'POST' else 200)

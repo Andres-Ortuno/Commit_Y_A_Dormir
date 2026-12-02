@@ -8,9 +8,18 @@
     <a class="btn btn-primary" href="{{ url_for('clientes.nuevo') }}">Nuevo cliente</a>
 </div>
 
-{% if error %}
-<div class="alert alert-danger">{{ error }}</div>
-{% endif %}
+<form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('clientes.listar') }}">
+    <div class="col-md-6">
+        <label class="form-label" for="q">Buscar por nombre</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ q }}" placeholder="Ej: ana">
+    </div>
+    <div class="col-md-6">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+        {% if q %}<a class="btn btn-outline-secondary" href="{{ url_for('clientes.listar') }}">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+{% if q %}<p class="text-muted">{{ clientes|length }} de {{ total }} clientes</p>{% endif %}
 
 {% if clientes %}
 <div class="table-responsive">
@@ -26,16 +35,15 @@
                 <td>{{ c.email }}</td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('clientes.editar', cliente_id=c._id|string) }}">Editar</a>
-                    <form class="d-inline" method="post" action="{{ url_for('clientes.eliminar', cliente_id=c._id|string) }}"
-                          onsubmit="return confirm('¿Eliminar a este cliente?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                    </form>
+                    <a class="btn btn-sm btn-outline-danger" href="{{ url_for('clientes.eliminar', cliente_id=c._id|string) }}">Eliminar</a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% elif q %}
+<div class="alert alert-secondary">No hay clientes que coincidan con "{{ q }}".</div>
 {% else %}
 <div class="alert alert-secondary">Todavía no hay clientes. Crea el primero con "Nuevo cliente".</div>
 {% endif %}

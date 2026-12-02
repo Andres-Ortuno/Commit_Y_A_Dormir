@@ -93,3 +93,26 @@ main { flex: 1; }
     line-height: 1;
     color: var(--color-principal);
 }
+
+/* Tabla de pedidos con filas en las que se puede hacer clic */
+.fila-click { cursor: pointer; }
+.fila-click:hover > td { background-color: rgba(180, 83, 60, 0.07); }
+
+/* Imágenes de los platos */
+.img-plato {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    display: block;
+}
+
+.img-vacia { background-color: #ece4da; }
+
+.img-plato-grande {
+    max-width: 220px;
+    max-height: 220px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle del pedido - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+{% set colores = {'pendiente': 'warning', 'en preparación': 'info', 'entregado': 'success'} %}
+
+<p class="mb-3"><a href="{{ url_for('pedidos.listar') }}">&larr; Volver a pedidos</a></p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="mb-0">Detalle del pedido</h1>
+    <span class="badge fs-6 text-bg-{{ colores.get(pedido.estado, 'secondary') }}">{{ pedido.estado }}</span>
+</div>
+<p class="text-muted mb-4">
+    {{ pedido.fecha.strftime('%d/%m/%Y %H:%M') if pedido.fecha.strftime is defined else (pedido.fecha or '-') }}
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Cliente</h2>
+                <p class="fs-5 mb-1">{{ pedido.cliente.nombre }}</p>
+                <p class="mb-0 text-muted">{{ pedido.cliente.telefono }}{% if pedido.cliente.telefono and pedido.cliente.email %} · {% endif %}{{ pedido.cliente.email }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6 text-uppercase text-muted">Mesa</h2>
+                <p class="fs-5 mb-1">Mesa {{ pedido.mesa.numero }}</p>
+                <p class="mb-0 text-muted">
+                    {% if pedido.mesa.capacidad %}{{ pedido.mesa.capacidad }} personas{% endif %}
+                    {% if pedido.mesa.estado %}· {{ pedido.mesa.estado }}{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5">Platos</h2>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Plato</th>
+                <th class="text-end">Cantidad</th>
+                <th class="text-end">Precio unitario</th>
+                <th class="text-end">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in pedido['items'] %}
+            <tr>
+                <td style="width: 72px;">
+                    {% if item.tiene_imagen %}
+                    <img class="img-plato" src="{{ url_for('platos.imagen', plato_id=item.plato_id, v=item.imagen_v) }}"
+                         alt="Foto de {{ item.nombre }}" loading="lazy">
+                    {% else %}
+                    <div class="img-plato img-vacia" aria-hidden="true"></div>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ item.nombre }}
+                    {% if item.categoria %}<div class="small text-muted">{{ item.categoria }}</div>{% endif %}
+                </td>
+                <td class="text-end">{{ item.cantidad }}</td>
+                <td class="text-end">{{ '%.2f'|format(item.precio_unitario) }}</td>
+                <td class="text-end">{{ '%.2f'|format(item.subtotal) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">Este pedido no tiene platos.</td></tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" class="text-end">Total</th>
+                <th class="text-end">{{ '%.2f'|format(pedido.total) }}</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="d-flex gap-2">
+    <a class="btn btn-primary" href="{{ url_for('pedidos.editar', pedido_id=pedido.id) }}">Editar</a>
+    <a class="btn btn-outline-danger" href="{{ url_for('pedidos.eliminar', pedido_id=pedido.id) }}">Eliminar</a>
+</div>
+{% endblock %}

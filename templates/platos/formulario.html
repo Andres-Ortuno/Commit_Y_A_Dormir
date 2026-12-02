@@ -9,7 +9,7 @@
 <div class="alert alert-danger">{{ error }}</div>
 {% endif %}
 
-<form method="post" action="{{ accion }}" class="row g-3" style="max-width: 640px;">
+<form method="post" action="{{ accion }}" enctype="multipart/form-data" class="row g-3" style="max-width: 640px;">
     <div class="col-12">
         <label class="form-label" for="nombre">Nombre</label>
         <input class="form-control" type="text" id="nombre" name="nombre" value="{{ form.nombre }}" required>
@@ -37,9 +37,44 @@
             <label class="form-check-label" for="disponible">Disponible en el menú</label>
         </div>
     </div>
+
+    <div class="col-12">
+        <label class="form-label" for="imagen">Imagen <span class="text-muted">(opcional: JPG, PNG, GIF o WEBP, máximo 2 MB)</span></label>
+
+        {% if plato and plato.get('tiene_imagen') %}
+        <div class="mb-2">
+            <img class="img-plato-grande"
+                 src="{{ url_for('platos.imagen', plato_id=plato._id|string, v=plato.get('imagen_v', 0)) }}"
+                 alt="Imagen actual de {{ plato.nombre }}">
+        </div>
+        <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="quitar_imagen" name="quitar_imagen">
+            <label class="form-check-label" for="quitar_imagen">Quitar la imagen actual</label>
+        </div>
+        <div class="form-text mb-2">Si eliges otra imagen, reemplaza a la actual.</div>
+        {% endif %}
+
+        <input class="form-control" type="file" id="imagen" name="imagen"
+               accept="image/png,image/jpeg,image/gif,image/webp">
+        <img id="vista-previa" class="img-plato-grande d-none mt-2" alt="Vista previa de la imagen elegida">
+    </div>
+
     <div class="col-12">
         <button class="btn btn-primary" type="submit">Guardar plato</button>
         <a class="btn btn-outline-secondary" href="{{ url_for('platos.listar') }}">Cancelar</a>
     </div>
 </form>
+
+<script>
+document.getElementById('imagen').addEventListener('change', function () {
+    var previa = document.getElementById('vista-previa');
+    var archivo = this.files[0];
+    if (archivo) {
+        previa.src = URL.createObjectURL(archivo);
+        previa.classList.remove('d-none');
+    } else {
+        previa.classList.add('d-none');
+    }
+});
+</script>
 {% endblock %}

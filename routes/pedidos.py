@@ -4,6 +4,7 @@ from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from database import dbConnection
 from models.pedido import ESTADOS, Pedido
+from utils import en_rango, leer_rango, normalizar
 
 pedidos_bp = Blueprint('pedidos', __name__, url_prefix='/pedidos')
 
@@ -133,11 +134,15 @@ def _armar_vista(pedido, clientes, mesas, platos):
 # IMPORTANTE: mantener el nombre de la función 'listar', el navbar de base.html la usa
 @pedidos_bp.route('/')
 def listar():
-    """READ: lista de pedidos (con filtro opcional ?estado=pendiente)."""
+    """READ: lista de pedidos. Filtros: ?estado=, ?q= (nombre del cliente) y ?total_min= / ?total_max=."""
     db = dbConnection()
     estado = request.args.get('estado')
     estado = estado if estado in ESTADOS else None
     filtro = {'estado': estado} if estado else {}
+
+    q = request.args.get('q', '').strip()
+    minimo, maximo, avisos = leer_rango(request.args.get('total_min', '').strip(),
+                                        request.args.get('total_max', '').strip(), 'total')
 
     clientes = {c['_id']: c for c in db['clientes'].find()}
     mesas = {m['_id']: m for m in db['mesas'].find()}
@@ -145,8 +150,61 @@ def listar():
     pedidos = [_armar_vista(p, clientes, mesas, platos)
                for p in db['pedidos'].find(filtro).sort('fecha', -1)]
 
-    return render_template('pedidos/lista.html', pedidos=pedidos,
-                           estados=ESTADOS, estado_actual=estado)
+    if q:
+        pedidos = [p for p in pedidos if normalizar(q) in normalizar(p['cliente'])]
+    pedidos = [p for p in pedidos if en_rango(p['total'], minimo, maximo)]
+
+    filtros = {'q': q,
+               'total_min': request.args.get('total_min', '').strip(),
+               'total_max': request.args.get('total_max', '').strip()}
+    hay_busqueda = bool(q or minimo is not None or maximo is not None)
+    return render_template('pedidos/lista.html', pedidos=pedidos, estados=ESTADOS,
+                           estado_actual=estado, filtros=filtros, avisos=avisos,
+                           hay_busqueda=hay_busqueda)
+
+
+@pedidos_bp.route('/<pedido_id>')
+def detalle(pedido_id):
+    """READ: detalle de un pedido (cliente, mesa y cada plato con su subtotal)."""
+    db = dbConnection()
+    oid = _objectid(pedido_id)
+    pedido = db['pedidos'].find_one({'_id': oid}) if oid else None
+    if pedido is None:
+        abort(404)
+
+    cliente = db['clientes'].find_one({'_id': pedido.get('cliente_id')}) or {}
+    mesa = db['mesas'].find_one({'_id': pedido.get('mesa_id')}) or {}
+
+    items = []
+    for item in pedido.get('items', []):
+        plato = db['platos'].find_one({'_id': item.get('plato_id')}) or {}
+        cantidad = item.get('cantidad', 0)
+        precio = item.get('precio_unitario', 0)
+        items.append({
+            'plato_id': str(item.get('plato_id')),
+            'nombre': plato.get('nombre', '(plato eliminado)'),
+            'categoria': plato.get('categoria', ''),
+            'tiene_imagen': bool(plato.get('tiene_imagen')),
+            'imagen_v': plato.get('imagen_v', 0),
+            'cantidad': cantidad,
+            'precio_unitario': precio,
+            'subtotal': round(cantidad * precio, 2)
+        })
+
+    vista = {
+        'id': str(pedido['_id']),
+        'fecha': pedido.get('fecha'),
+        'estado': pedido.get('estado', 'pendiente'),
+        'total': pedido.get('total') or 0,
+        'cliente': {'nombre': cliente.get('nombre', '(cliente eliminado)'),
+                    'telefono': cliente.get('telefono', ''),
+                    'email': cliente.get('email', '')},
+        'mesa': {'numero': mesa.get('numero', '(mesa eliminada)'),
+                 'capacidad': mesa.get('capacidad', ''),
+                 'estado': mesa.get('estado', '')},
+        'items': items
+    }
+    return render_template('pedidos/detalle.html', pedido=vista)
 
 
 @pedidos_bp.route('/nuevo', methods=['GET', 'POST'])
@@ -188,11 +246,27 @@ def editar(pedido_id):
     return _mostrar_formulario(db, 'Editar pedido', accion, _form_desde_pedido(pedido))
 
 
-@pedidos_bp.route('/<pedido_id>/eliminar', methods=['POST'])
+@pedidos_bp.route('/<pedido_id>/eliminar', methods=['GET', 'POST'])
 def eliminar(pedido_id):
-    """DELETE: elimina el pedido (solo por POST, no por un enlace)."""
+    """DELETE: GET muestra la confirmación y POST elimina el pedido."""
+    db = dbConnection()
     oid = _objectid(pedido_id)
-    if oid is None:
+    pedido = db['pedidos'].find_one({'_id': oid}) if oid else None
+    if pedido is None:
         abort(404)
-    dbConnection()['pedidos'].delete_one({'_id': oid})
-    return redirect(url_for('pedidos.listar'))
+
+    if request.method == 'POST':
+        db['pedidos'].delete_one({'_id': oid})
+        return redirect(url_for('pedidos.listar'))
+
+    cliente = db['clientes'].find_one({'_id': pedido.get('cliente_id')}) or {}
+    mesa = db['mesas'].find_one({'_id': pedido.get('mesa_id')}) or {}
+    nombre = cliente.get('nombre', '(cliente eliminado)')
+    return render_template('confirmar_eliminar.html', titulo='Eliminar pedido',
+                           pregunta='¿Seguro que quieres eliminar el pedido de %s?' % nombre,
+                           detalles=['Mesa: %s' % mesa.get('numero', '(mesa eliminada)'),
+                                     'Total: %.2f' % (pedido.get('total') or 0),
+                                     'Estado: %s' % pedido.get('estado', '')],
+                           bloqueo=None,
+                           accion=url_for('pedidos.eliminar', pedido_id=pedido_id),
+                           volver=url_for('pedidos.listar'))
