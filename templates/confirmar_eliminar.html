@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 560px;">
+    <h1 class="h3 mb-3">{{ titulo }}</h1>
+
+    {% if bloqueo %}
+    <div class="alert alert-warning">{{ bloqueo }}</div>
+    <a class="btn btn-outline-secondary" href="{{ volver }}">Volver</a>
+    {% else %}
+    <p class="lead">{{ pregunta }}</p>
+    {% if detalles %}
+    <ul class="list-unstyled text-muted">
+        {% for d in detalles %}<li>{{ d }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <p>Esta acción no se puede deshacer.</p>
+    <form method="post" action="{{ accion }}" class="d-flex gap-2">
+        <button class="btn btn-danger" type="submit">Sí, eliminar</button>
+        <a class="btn btn-outline-secondary" href="{{ volver }}">Cancelar</a>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

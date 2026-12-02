@@ -9,10 +9,10 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 
 | Sección | Qué permite |
 |---|---|
-| Clientes | Crear, listar, editar y eliminar clientes (nombre, teléfono, email) |
+| Clientes | Crear, listar, editar y eliminar clientes (nombre, teléfono, email). Búsqueda por nombre |
 | Mesas | Crear, listar, editar y eliminar mesas (número, capacidad, estado) |
-| Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) |
-| Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado |
+| Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) con foto. Búsqueda por nombre y rango de precio |
+| Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
 
 ## Requisitos
 
@@ -20,6 +20,12 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 - Git
 - Una base de datos en [MongoDB Atlas](https://www.mongodb.com/atlas) (plan gratuito)
 - Conexión a internet
+
+## Notas de uso
+
+- **Eliminar:** el botón lleva a una página `.../eliminar` que pide confirmación. No se puede eliminar un cliente, mesa o plato que esté en algún pedido.
+- **Imágenes de platos:** JPG, PNG, GIF o WEBP de hasta 2 MB. Se guardan en MongoDB, así que todo el equipo las ve sin copiar archivos.
+- **Búsquedas:** no distinguen mayúsculas ni tildes.
 
 ## Instalación
 
@@ -69,6 +75,7 @@ La cadena de conexión **nunca** se sube al repositorio. Se comparte por mensaje
 app.py              arranca la app, registra las rutas y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
+utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
 templates/          base.html, 404.html, index.html y una carpeta por entidad
@@ -82,8 +89,9 @@ docs/               documentación de rutas y casos de prueba
 |---|---|
 | `clientes` | nombre, telefono, email |
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
-| `platos` | nombre, descripcion, categoria, precio, disponible |
+| `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
 
 ## Documentación
 

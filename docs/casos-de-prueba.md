@@ -17,8 +17,11 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | CL-06 | Email repetido | Nuevo cliente con email ana@example.com. Guardar | No se guarda. Mensaje "Ya existe un cliente con ese email." | | |
 | CL-07 | Editar | Editar a Pedro Soliz y cambiar el teléfono. Guardar | La lista muestra el teléfono nuevo | | |
 | CL-08 | Editar sin cambiar el email | Editar a Pedro Soliz y cambiar solo el nombre. Guardar | Se guarda (su propio email no cuenta como repetido) | | |
-| CL-09 | Eliminar sin pedidos | Eliminar a Pedro Soliz y confirmar | Desaparece de la lista | | |
-| CL-10 | Eliminar con pedidos | Eliminar a Ana Rojas y confirmar | No se elimina. Mensaje "tiene pedidos registrados". Sigue en la lista | | |
+| CL-09 | Eliminar sin pedidos | Hacer clic en Eliminar junto a Pedro Soliz. Revisar la barra de direcciones. Pulsar "Sí, eliminar" | La URL termina en `/eliminar` y se ve la pregunta de confirmación. Al confirmar, desaparece de la lista | | |
+| CL-10 | Eliminar con pedidos | Hacer clic en Eliminar junto a Ana Rojas | La página explica que tiene pedidos registrados y no ofrece el botón de borrar. Sigue en la lista | | |
+| CL-11 | Buscar por nombre | En Clientes escribir "ana" y pulsar Buscar | Solo aparece Ana Rojas y se indica "1 de N clientes" | | |
+| CL-12 | Búsqueda sin tildes ni mayúsculas | Buscar "MARIA" | Aparece María Quispe | | |
+| CL-13 | Búsqueda sin resultados y limpiar | Buscar "zzz" y luego pulsar Limpiar | Primero un mensaje de que no hay coincidencias; luego vuelve la lista completa | | |
 
 ## Mesas
 
@@ -30,8 +33,8 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | ME-04 | Número inválido | Nueva mesa con número 0. Guardar | No se guarda. Mensaje de número mayor que 0 | | |
 | ME-05 | Capacidad fuera de rango | Nueva mesa con capacidad 100. Guardar | No se guarda. Mensaje de capacidad entre 1 y 50 | | |
 | ME-06 | Editar el estado | Editar la mesa 5 y cambiar a reservada. Guardar | La lista muestra "reservada" | | |
-| ME-07 | Eliminar sin pedidos | Eliminar la mesa 5 y confirmar | Desaparece de la lista | | |
-| ME-08 | Eliminar con pedidos | Eliminar la mesa 2 y confirmar | No se elimina. Mensaje "tiene pedidos registrados" | | |
+| ME-07 | Eliminar sin pedidos | Hacer clic en Eliminar junto a la mesa 5 y pulsar "Sí, eliminar" | La URL termina en `/eliminar`. Al confirmar, desaparece de la lista | | |
+| ME-08 | Eliminar con pedidos | Hacer clic en Eliminar junto a la mesa 2 | La página explica que tiene pedidos registrados y no ofrece el botón de borrar | | |
 
 ## Platos
 
@@ -44,8 +47,22 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | PL-05 | Precio negativo | Nuevo plato con precio -5. Guardar | No se guarda | | |
 | PL-06 | Sin marcar Disponible | Nuevo plato sin marcar el checkbox. Guardar | Aparece con "No" en Disponible | | |
 | PL-07 | Editar el precio | Editar Empanada y cambiar el precio a 12. Guardar | La lista muestra 12.00 | | |
-| PL-08 | Eliminar un plato libre | Eliminar Empanada y confirmar | Desaparece de la lista | | |
-| PL-09 | Eliminar un plato en pedidos | Eliminar Silpancho y confirmar | No se elimina. Mensaje que sugiere marcarlo como no disponible | | |
+| PL-08 | Eliminar un plato libre | Hacer clic en Eliminar junto a Empanada y pulsar "Sí, eliminar" | La URL termina en `/eliminar`. Al confirmar, desaparece de la lista | | |
+| PL-09 | Eliminar un plato en pedidos | Hacer clic en Eliminar junto a Silpancho | La página explica que está en pedidos y sugiere marcarlo como no disponible. No ofrece borrar | | |
+| PL-10 | Subir imagen al crear | Nuevo plato con una foto PNG o JPG de menos de 2 MB. Guardar | Se ve una vista previa al elegir el archivo. En la lista aparece la miniatura del plato | | |
+| PL-11 | Archivo que no es una imagen | Nuevo plato eligiendo un PDF o un .txt como imagen. Guardar | No se guarda. Mensaje "La imagen debe ser JPG, PNG, GIF o WEBP." | | |
+| PL-12 | Imagen demasiado grande | Nuevo plato con una imagen de más de 2 MB. Guardar | No se guarda. Mensaje "La imagen pesa más de 2 MB." | | |
+| PL-13 | Cambiar la imagen | Editar el plato del PL-10 y elegir otra imagen. Guardar | La miniatura cambia a la nueva | | |
+| PL-14 | Editar sin tocar la imagen | Editar el mismo plato, cambiar solo el precio. Guardar | La imagen se conserva | | |
+| PL-15 | Quitar la imagen | Editar el plato, marcar "Quitar la imagen actual". Guardar | La lista muestra el recuadro vacío en lugar de la foto | | |
+| PL-16 | La imagen se ve para el resto del equipo | Subir una imagen y abrir la app en la computadora de otro compañero (misma base de datos) | La imagen también aparece | | |
+| PL-17 | Buscar por nombre | En Platos escribir "sopa" y pulsar Buscar | Solo aparece Sopa de maní | | |
+| PL-18 | Búsqueda sin tildes | Buscar "mani" | Aparece Sopa de maní | | |
+| PL-19 | Rango de precio | Precio mínimo 20 y máximo 40. Buscar | Aparecen solo Silpancho (35) y Sopa de maní (20) | | |
+| PL-20 | Solo precio mínimo | Precio mínimo 50. Buscar | Aparece solo Pique macho | | |
+| PL-21 | Nombre y rango combinados | Nombre "pique" y precio entre 50 y 70 | Aparece Pique macho. Con precio máximo 10 no aparece ningún plato | | |
+| PL-22 | Mínimo mayor que máximo | Precio mínimo 50 y máximo 10. Buscar | Aviso de que el mínimo no puede ser mayor que el máximo. Se muestra la lista sin filtrar por precio | | |
+| PL-23 | Limpiar la búsqueda | Pulsar Limpiar después de una búsqueda | Vuelve la lista completa | | |
 
 ## Pedidos
 
@@ -61,7 +78,13 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | PE-08 | Editar el estado | Editar el pedido del PE-03 y cambiar a Entregado. Guardar | La lista lo muestra en verde como Entregado | | |
 | PE-09 | Editar las cantidades | Editar el mismo pedido y cambiar Silpancho a x3. Guardar | El total se recalcula a 117.00 | | |
 | PE-10 | La fecha no cambia al editar | Comparar la fecha del pedido antes y después de editarlo | La fecha es la misma | | |
-| PE-11 | Eliminar un pedido | Eliminar el pedido del PE-03 y confirmar | Desaparece de la lista | | |
+| PE-11 | Eliminar un pedido | Hacer clic en Eliminar junto al pedido del PE-03 y pulsar "Sí, eliminar" | La URL termina en `/eliminar`. Al confirmar, desaparece de la lista | | |
+| PE-12 | Abrir el detalle haciendo clic | En Pedidos, hacer clic sobre una fila (o en el nombre del cliente o en "Ver") | Se abre `/pedidos/<id>` con el detalle del pedido | | |
+| PE-13 | Contenido del detalle | Abrir el detalle del pedido de Ana Rojas | Muestra cliente (nombre, teléfono, email), mesa, fecha, estado, cada plato con foto, cantidad, precio unitario y subtotal, y el total | | |
+| PE-14 | Botones del detalle | En el detalle pulsar Editar y luego volver y pulsar Eliminar | Editar abre el formulario del pedido. Eliminar abre la confirmación | | |
+| PE-15 | Buscar por cliente | En Pedidos escribir "luis" y pulsar Buscar | Solo aparece el pedido de Luis Mendoza | | |
+| PE-16 | Rango de total | Total mínimo 85 y máximo 100. Buscar | Aparece solo el pedido de 94.00 | | |
+| PE-17 | Búsqueda y estado juntos | Pulsar "Entregado" y luego buscar "luis" | Aparece el pedido de Luis. Al pulsar otro estado se conserva la búsqueda | | |
 
 ## General
 
@@ -71,5 +94,5 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | GE-02 | Página de inicio | Entrar a `/` | Se ven los 4 accesos a las secciones | | |
 | GE-03 | Dirección inexistente | Entrar a `/ruta-que-no-existe` | Página 404 con botón "Volver al inicio" | | |
 | GE-04 | Registro inexistente | Entrar a `/clientes/abc/editar` | Página 404 | | |
-| GE-05 | Eliminar por la barra de direcciones | Abrir `/clientes/<id>/eliminar` escribiéndolo en el navegador | Error 405. No se elimina nada | | |
+| GE-05 | Abrir /eliminar escribiendo la URL | Escribir `/clientes/<id>/eliminar` en la barra de direcciones | Se muestra la página de confirmación. No se elimina nada hasta pulsar "Sí, eliminar" | | |
 | GE-06 | Pantalla pequeña | Reducir el ancho de la ventana | El menú se convierte en botón de hamburguesa y las tablas se desplazan | | |

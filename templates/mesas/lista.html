@@ -10,10 +10,6 @@
     <a class="btn btn-primary" href="{{ url_for('mesas.nuevo') }}">Nueva mesa</a>
 </div>
 
-{% if error %}
-<div class="alert alert-danger">{{ error }}</div>
-{% endif %}
-
 {% if mesas %}
 <div class="table-responsive">
     <table class="table align-middle">
@@ -28,10 +24,7 @@
                 <td><span class="badge text-bg-{{ colores.get(m.estado, 'secondary') }}">{{ m.estado }}</span></td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('mesas.editar', mesa_id=m._id|string) }}">Editar</a>
-                    <form class="d-inline" method="post" action="{{ url_for('mesas.eliminar', mesa_id=m._id|string) }}"
-                          onsubmit="return confirm('¿Eliminar esta mesa?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                    </form>
+                    <a class="btn btn-sm btn-outline-danger" href="{{ url_for('mesas.eliminar', mesa_id=m._id|string) }}">Eliminar</a>
                 </td>
             </tr>
             {% endfor %}

@@ -1,6 +1,6 @@
 # Documentación de rutas
 
-Todas las rutas devuelven páginas HTML. Cuando una operación termina bien, la app redirige (código 302) a la lista de la entidad.
+Todas las rutas devuelven páginas HTML (salvo `/platos/<id>/imagen`, que devuelve una imagen). Cuando una operación termina bien, la app redirige (código 302) a la lista de la entidad.
 
 ## Códigos de respuesta
 
@@ -10,8 +10,14 @@ Todas las rutas devuelven páginas HTML. Cuando una operación termina bien, la 
 | 302 | Se guardó, editó o eliminó correctamente; redirige a la lista |
 | 400 | El formulario tiene un error de validación. Se muestra de nuevo con un mensaje y conserva lo escrito |
 | 404 | El registro o la dirección no existe. Muestra la página 404 |
-| 405 | Se usó un método no permitido (por ejemplo, abrir `/eliminar` desde la barra de direcciones) |
 | 409 | No se puede eliminar porque el registro está en uso por un pedido |
+
+## Eliminar: confirmación en dos pasos
+
+En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
+
+- `GET .../<id>/eliminar` muestra una página de confirmación ("¿Seguro que quieres eliminar...?"). **No borra nada.** Si el registro está en uso, la página lo explica y no ofrece el botón de borrar.
+- `POST .../<id>/eliminar` (botón "Sí, eliminar") borra y redirige a la lista. Si el registro está en uso, responde 409 y no borra.
 
 ## General
 
@@ -22,59 +28,64 @@ Todas las rutas devuelven páginas HTML. Cuando una operación termina bien, la 
 
 ## Clientes
 
-| Método | Ruta | Qué hace | Archivo |
-|---|---|---|---|
-| GET | `/clientes/` | Lista de clientes | `routes/clientes.py` |
-| GET | `/clientes/nuevo` | Muestra el formulario para crear |  |
-| POST | `/clientes/nuevo` | Valida y guarda el cliente nuevo |  |
-| GET | `/clientes/<id>/editar` | Muestra el formulario con los datos actuales |  |
-| POST | `/clientes/<id>/editar` | Valida y actualiza el cliente |  |
-| POST | `/clientes/<id>/eliminar` | Elimina el cliente. Responde 409 si tiene pedidos |  |
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/clientes/` | Lista de clientes |
+| GET | `/clientes/?q=ana` | Busca por nombre (sin importar mayúsculas ni tildes) |
+| GET, POST | `/clientes/nuevo` | Formulario y guardado del cliente nuevo |
+| GET, POST | `/clientes/<id>/editar` | Formulario con los datos actuales y actualización |
+| GET, POST | `/clientes/<id>/eliminar` | Confirmación (GET) y borrado (POST). 409 si tiene pedidos |
 
-**Validaciones:** todos los campos son obligatorios; el teléfono solo admite números, espacios, `+` y `-` (mínimo 6 dígitos); el email debe tener formato válido y no puede repetirse.
+**Validaciones:** todos los campos son obligatorios; el teléfono solo admite números, espacios, `+` y `-` (mínimo 6 dígitos); el email debe tener formato válido y no puede repetirse. Archivo: `routes/clientes.py`.
 
 ## Mesas
 
-| Método | Ruta | Qué hace | Archivo |
-|---|---|---|---|
-| GET | `/mesas/` | Lista de mesas, ordenadas por número | `routes/mesas.py` |
-| GET | `/mesas/nuevo` | Muestra el formulario para crear |  |
-| POST | `/mesas/nuevo` | Valida y guarda la mesa nueva |  |
-| GET | `/mesas/<id>/editar` | Muestra el formulario con los datos actuales |  |
-| POST | `/mesas/<id>/editar` | Valida y actualiza la mesa |  |
-| POST | `/mesas/<id>/eliminar` | Elimina la mesa. Responde 409 si tiene pedidos |  |
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/mesas/` | Lista de mesas, ordenadas por número |
+| GET, POST | `/mesas/nuevo` | Formulario y guardado de la mesa nueva |
+| GET, POST | `/mesas/<id>/editar` | Formulario con los datos actuales y actualización |
+| GET, POST | `/mesas/<id>/eliminar` | Confirmación (GET) y borrado (POST). 409 si tiene pedidos |
 
-**Validaciones:** el número es un entero mayor que 0 y no puede repetirse; la capacidad es un entero entre 1 y 50; el estado es `libre`, `ocupada` o `reservada`.
+**Validaciones:** el número es un entero mayor que 0 y no puede repetirse; la capacidad es un entero entre 1 y 50; el estado es `libre`, `ocupada` o `reservada`. Archivo: `routes/mesas.py`.
 
 ## Platos
 
-| Método | Ruta | Qué hace | Archivo |
-|---|---|---|---|
-| GET | `/platos/` | Lista del menú, ordenada por categoría y nombre | `routes/platos.py` |
-| GET | `/platos/nuevo` | Muestra el formulario para crear |  |
-| POST | `/platos/nuevo` | Valida y guarda el plato nuevo |  |
-| GET | `/platos/<id>/editar` | Muestra el formulario con los datos actuales |  |
-| POST | `/platos/<id>/editar` | Valida y actualiza el plato |  |
-| POST | `/platos/<id>/eliminar` | Elimina el plato. Responde 409 si está en algún pedido |  |
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/platos/` | Lista del menú, ordenada por categoría y nombre, con la foto de cada plato |
+| GET | `/platos/?q=sopa&precio_min=10&precio_max=50` | Busca por nombre y/o rango de precio (los tres parámetros son opcionales y se pueden combinar) |
+| GET, POST | `/platos/nuevo` | Formulario (con subida de imagen) y guardado del plato nuevo |
+| GET, POST | `/platos/<id>/editar` | Formulario con los datos actuales; permite cambiar o quitar la imagen |
+| GET | `/platos/<id>/imagen` | Devuelve la imagen del plato. 404 si no tiene |
+| GET, POST | `/platos/<id>/eliminar` | Confirmación (GET) y borrado (POST). 409 si está en algún pedido |
 
 **Validaciones:** nombre, categoría y precio son obligatorios; el precio es un número mayor que 0 (acepta coma o punto); la descripción es opcional; "Disponible" es un checkbox.
 
+**Imágenes:** formatos JPG, PNG, GIF o WEBP, máximo 2 MB. El formato se comprueba por el contenido del archivo, no por su nombre. La imagen se guarda en MongoDB (colección `imagenes`), así que todo el equipo la ve sin copiar archivos. Si se borra el plato, se borra también su imagen. Archivo: `routes/platos.py`.
+
 ## Pedidos
 
-| Método | Ruta | Qué hace | Archivo |
-|---|---|---|---|
-| GET | `/pedidos/` | Lista de pedidos, del más reciente al más antiguo | `routes/pedidos.py` |
-| GET | `/pedidos/?estado=pendiente` | Lista filtrada por estado (`pendiente`, `en preparación`, `entregado`) |  |
-| GET | `/pedidos/nuevo` | Muestra el formulario para crear |  |
-| POST | `/pedidos/nuevo` | Valida, calcula el total y guarda el pedido |  |
-| GET | `/pedidos/<id>/editar` | Muestra el formulario con los datos actuales |  |
-| POST | `/pedidos/<id>/editar` | Valida, recalcula el total y actualiza (la fecha no cambia) |  |
-| POST | `/pedidos/<id>/eliminar` | Elimina el pedido |  |
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/pedidos/` | Lista de pedidos, del más reciente al más antiguo |
+| GET | `/pedidos/?estado=pendiente` | Filtra por estado (`pendiente`, `en preparación`, `entregado`) |
+| GET | `/pedidos/?q=ana&total_min=50&total_max=100` | Busca por nombre del cliente y/o rango de total. Se puede combinar con `estado` |
+| GET | `/pedidos/<id>` | Detalle: cliente, mesa, fecha, estado y cada plato con foto, cantidad, precio unitario y subtotal |
+| GET, POST | `/pedidos/nuevo` | Formulario y guardado: valida y calcula el total |
+| GET, POST | `/pedidos/<id>/editar` | Formulario con los datos actuales; recalcula el total (la fecha no cambia) |
+| GET, POST | `/pedidos/<id>/eliminar` | Confirmación (GET) y borrado (POST) |
 
-**Validaciones:** cliente y mesa deben existir; el estado es uno de los tres válidos; al menos un plato con cantidad entre 1 y 99; no se puede pedir un plato no disponible (al editar, se conservan los que el pedido ya tenía). El precio de cada plato se toma de la base de datos, no del formulario.
+**Validaciones:** cliente y mesa deben existir; el estado es uno de los tres válidos; al menos un plato con cantidad entre 1 y 99; no se puede pedir un plato no disponible (al editar, se conservan los que el pedido ya tenía). El precio de cada plato se toma de la base de datos, no del formulario. Archivo: `routes/pedidos.py`.
+
+## Búsquedas
+
+- Se ignoran mayúsculas y tildes: buscar `mani` encuentra "Sopa de maní".
+- Si un precio o total no es un número, se muestra un aviso y se ignora ese campo.
+- Si el mínimo es mayor que el máximo, se muestra un aviso y se ignora el rango.
+- Las funciones de apoyo están en `utils.py`.
 
 ## Notas
 
 - `<id>` es el identificador de MongoDB (24 caracteres). Si no es válido, la respuesta es 404.
-- La eliminación se hace solo por `POST`, desde un botón con confirmación.
 - El navbar usa la función `listar` de cada Blueprint. No se debe renombrar.

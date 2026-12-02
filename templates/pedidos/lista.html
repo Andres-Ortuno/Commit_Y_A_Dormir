@@ -10,16 +10,45 @@
     <a class="btn btn-primary" href="{{ url_for('pedidos.nuevo') }}">Nuevo pedido</a>
 </div>
 
+<form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('pedidos.listar') }}">
+    {% if estado_actual %}<input type="hidden" name="estado" value="{{ estado_actual }}">{% endif %}
+    <div class="col-md-4">
+        <label class="form-label" for="q">Buscar por cliente</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ filtros.q }}" placeholder="Ej: ana">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="total_min">Total mínimo</label>
+        <input class="form-control" type="number" step="0.01" min="0" id="total_min" name="total_min" value="{{ filtros.total_min }}">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="total_max">Total máximo</label>
+        <input class="form-control" type="number" step="0.01" min="0" id="total_max" name="total_max" value="{{ filtros.total_max }}">
+    </div>
+    <div class="col-md-4">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+        {% if hay_busqueda %}
+        <a class="btn btn-outline-secondary" href="{{ url_for('pedidos.listar', estado=estado_actual) }}">Limpiar</a>
+        {% endif %}
+    </div>
+</form>
+
+{% for aviso in avisos %}
+<div class="alert alert-warning">{{ aviso }}</div>
+{% endfor %}
+
 <div class="mb-3">
     <a class="btn btn-sm {{ 'btn-dark' if not estado_actual else 'btn-outline-dark' }}"
-       href="{{ url_for('pedidos.listar') }}">Todos</a>
+       href="{{ url_for('pedidos.listar', q=filtros.q or None, total_min=filtros.total_min or None, total_max=filtros.total_max or None) }}">Todos</a>
     {% for e in estados %}
     <a class="btn btn-sm {{ 'btn-dark' if estado_actual == e else 'btn-outline-dark' }}"
-       href="{{ url_for('pedidos.listar', estado=e) }}">{{ e|capitalize }}</a>
+       href="{{ url_for('pedidos.listar', estado=e, q=filtros.q or None, total_min=filtros.total_min or None, total_max=filtros.total_max or None) }}">{{ e|capitalize }}</a>
     {% endfor %}
 </div>
 
+{% if hay_busqueda %}<p class="text-muted">{{ pedidos|length }} resultado(s)</p>{% endif %}
+
 {% if pedidos %}
+<p class="small text-muted mb-2">Haz clic en un pedido para ver más información.</p>
 <div class="table-responsive">
     <table class="table align-middle">
         <thead>
@@ -35,9 +64,9 @@
         </thead>
         <tbody>
             {% for p in pedidos %}
-            <tr>
+            <tr class="fila-click" data-href="{{ url_for('pedidos.detalle', pedido_id=p.id) }}">
                 <td>{{ p.fecha.strftime('%d/%m/%Y %H:%M') if p.fecha.strftime is defined else (p.fecha or '-') }}</td>
-                <td>{{ p.cliente }}</td>
+                <td><a class="fw-semibold" href="{{ url_for('pedidos.detalle', pedido_id=p.id) }}">{{ p.cliente }}</a></td>
                 <td>{{ p.mesa }}</td>
                 <td>
                     {% for item in p.platos %}
@@ -47,20 +76,27 @@
                 <td class="text-end">{{ '%.2f'|format(p.total) }}</td>
                 <td><span class="badge text-bg-{{ colores.get(p.estado, 'secondary') }}">{{ p.estado }}</span></td>
                 <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('pedidos.detalle', pedido_id=p.id) }}">Ver</a>
                     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('pedidos.editar', pedido_id=p.id) }}">Editar</a>
-                    <form class="d-inline" method="post" action="{{ url_for('pedidos.eliminar', pedido_id=p.id) }}"
-                          onsubmit="return confirm('¿Eliminar este pedido?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                    </form>
+                    <a class="btn btn-sm btn-outline-danger" href="{{ url_for('pedidos.eliminar', pedido_id=p.id) }}">Eliminar</a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% elif hay_busqueda or estado_actual %}
+<div class="alert alert-secondary">No hay pedidos que coincidan con los filtros.</div>
 {% else %}
-<div class="alert alert-secondary">
-    {% if estado_actual %}No hay pedidos en estado "{{ estado_actual }}".{% else %}Todavía no hay pedidos. Crea el primero con "Nuevo pedido".{% endif %}
-</div>
+<div class="alert alert-secondary">Todavía no hay pedidos. Crea el primero con "Nuevo pedido".</div>
 {% endif %}
+
+<script>
+document.querySelectorAll('tr[data-href]').forEach(function (fila) {
+    fila.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, form, input, select')) { return; }
+        window.location = fila.dataset.href;
+    });
+});
+</script>
 {% endblock %}
