@@ -4,6 +4,7 @@ from routes.clientes import clientes_bp
 from routes.mesas import mesas_bp
 from routes.platos import platos_bp
 from routes.pedidos import pedidos_bp
+from routes.carritos import carritos_bp
 
 app = Flask(__name__)
 
@@ -12,7 +13,7 @@ app.register_blueprint(clientes_bp)
 app.register_blueprint(mesas_bp)
 app.register_blueprint(platos_bp)
 app.register_blueprint(pedidos_bp)
-
+app.register_blueprint(carritos_bp)
 
 @app.route('/')
 def home():
