@@ -91,7 +91,29 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
+
+## Ejemplo de documento de la colección `notificaciones`
+
+```json
+{
+  "tipo": "estado_cambiado",
+  "mensaje": "El pedido de Ana Rojas (mesa 2) pasó de \"pendiente\" a \"en preparación\"",
+  "pedido_id": "ObjectId(...)",
+  "leida": false,
+  "fecha": "2026-12-02T14:30:00Z",
+  "datos": {
+    "cliente": "Ana Rojas",
+    "mesa": 2,
+    "total": 94.0,
+    "estado_anterior": "pendiente",
+    "estado_nuevo": "en preparación"
+  }
+}
+```
+
+Cada tipo de notificación trae sus propios campos dentro de `datos` (por ejemplo, `pedido_creado` guarda `cantidad_platos` y `estado_cambiado` guarda `estado_anterior` y `estado_nuevo`). Es una de las ventajas del modelo de documentos: no hace falta una columna para cada campo posible.
 
 ## Documentación
 
