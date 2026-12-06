@@ -1,5 +1,7 @@
 from datetime import datetime
 
+from pymongo import DESCENDING
+
 # Colección 'notificaciones'
 #
 # Ejemplo de documento:
@@ -14,6 +16,10 @@ from datetime import datetime
 #       "estado_anterior": "pendiente", "estado_nuevo": "en preparación"
 #   }
 # }
+
+# Índices de la colección:
+#   fecha_desc -> fecha de más nueva a más antigua. Sirve para mostrar las
+#   notificaciones más recientes primero sin ordenar toda la colección.
 
 PEDIDO_CREADO = 'pedido_creado'
 ESTADO_CAMBIADO = 'estado_cambiado'
@@ -40,8 +46,21 @@ class Notificacion:
         }
 
 
+_indices_listos = False
+
+
+def crear_indices(db):
+    """Crea los índices de 'notificaciones'. Si ya existen, no hace nada."""
+    db['notificaciones'].create_index([('fecha', DESCENDING)], name='fecha_desc')
+
+
 def registrar_notificacion(db, tipo, mensaje, pedido_id, datos=None):
     """Guarda una notificación nueva (sin leer) y devuelve su _id."""
+    global _indices_listos
+    if not _indices_listos:          # una sola vez por cada arranque de la app
+        crear_indices(db)
+        _indices_listos = True
+
     notificacion = Notificacion(tipo, mensaje, pedido_id, datos)
     return db['notificaciones'].insert_one(notificacion.toDBCollection()).inserted_id
 
