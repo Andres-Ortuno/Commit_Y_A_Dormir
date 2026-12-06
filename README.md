@@ -75,6 +75,7 @@ La cadena de conexión **nunca** se sube al repositorio. Se comparte por mensaje
 app.py              arranca la app, registra las rutas y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
+crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
@@ -91,7 +92,37 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
+
+## Ejemplo de documento de la colección `notificaciones`
+
+```json
+{
+  "tipo": "estado_cambiado",
+  "mensaje": "El pedido de Ana Rojas (mesa 2) pasó de \"pendiente\" a \"en preparación\"",
+  "pedido_id": "ObjectId(...)",
+  "leida": false,
+  "fecha": "2026-12-02T14:30:00Z",
+  "datos": {
+    "cliente": "Ana Rojas",
+    "mesa": 2,
+    "total": 94.0,
+    "estado_anterior": "pendiente",
+    "estado_nuevo": "en preparación"
+  }
+}
+```
+
+Cada tipo de notificación trae sus propios campos dentro de `datos` (por ejemplo, `pedido_creado` guarda `cantidad_platos` y `estado_cambiado` guarda `estado_anterior` y `estado_nuevo`). Es una de las ventajas del modelo de documentos: no hace falta una columna para cada campo posible.
+
+### Índices
+
+| Colección | Índice | Para qué sirve |
+|---|---|---|
+| `notificaciones` | `fecha_desc` (campo `fecha`, de más nueva a más antigua) | Mostrar las notificaciones más recientes primero sin ordenar toda la colección |
+
+El índice se crea solo al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
 
 ## Documentación
 

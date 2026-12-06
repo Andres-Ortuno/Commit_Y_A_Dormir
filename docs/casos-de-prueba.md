@@ -86,6 +86,20 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | PE-16 | Rango de total | Total mínimo 85 y máximo 100. Buscar | Aparece solo el pedido de 94.00 | | |
 | PE-17 | Búsqueda y estado juntos | Pulsar "Entregado" y luego buscar "luis" | Aparece el pedido de Luis. Al pulsar otro estado se conserva la búsqueda | | |
 
+## Notificaciones
+
+Estas notificaciones se revisan en MongoDB Atlas: Data Explorer, base `restaurante_db`, colección `notificaciones`.
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |
+|---|---|---|---|---|---|
+| NO-01 | Notificación al crear un pedido | Crear un pedido nuevo (cliente Ana Rojas, mesa 4, Silpancho x2). Abrir la colección `notificaciones` | Aparece un documento con `tipo` "pedido_creado", `leida` false, el `pedido_id` del pedido y en `datos` el cliente, la mesa, el total y `cantidad_platos` | | |
+| NO-02 | Notificación al cambiar el estado | Editar ese pedido y cambiar el estado a "en preparación". Guardar | Aparece un segundo documento con `tipo` "estado_cambiado" y en `datos` el `estado_anterior` "pendiente" y el `estado_nuevo` "en preparación" | | |
+| NO-03 | Editar sin cambiar el estado | Editar el pedido cambiando solo una cantidad, sin tocar el estado. Guardar | No aparece ninguna notificación nueva | | |
+| NO-04 | Los datos sobreviven a la eliminación | Eliminar el pedido de prueba. Revisar `notificaciones` | Las notificaciones siguen ahí y su `mensaje` y `datos` se leen completos | | |
+| NO-05 | Índice por fecha descendente | En Atlas abrir la colección `notificaciones` y entrar a la pestaña Indexes | Existe el índice `fecha_desc` sobre el campo `fecha` en orden descendente (-1) | | |
+| NO-06 | Crear los índices con el script | Ejecutar `python crear_indices.py` dos veces seguidas | Imprime "Índices creados en: notificaciones (fecha_desc)" las dos veces, sin errores y sin índices duplicados | | |
+| NO-07 | El índice se usa al ordenar | En Atlas, en la colección `notificaciones`, buscar con filtro `{}` y ordenar por `{ fecha: -1 }`; pulsar Explain | El plan usa el índice `fecha_desc` (IXSCAN) y no revisa toda la colección | | |
+
 ## General
 
 | ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |

@@ -3,6 +3,7 @@ from bson.objectid import ObjectId
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from database import dbConnection
+from models.notificacion import ESTADO_CAMBIADO, PEDIDO_CREADO, notificar_pedido
 from models.pedido import ESTADOS, Pedido
 from utils import en_rango, leer_rango, normalizar
 
@@ -217,7 +218,8 @@ def nuevo():
         datos, error = _leer_formulario(db)
         if error:
             return _mostrar_formulario(db, 'Nuevo pedido', accion, _form_desde_request(), error)
-        db['pedidos'].insert_one(datos)
+        pedido_id = db['pedidos'].insert_one(datos).inserted_id
+        notificar_pedido(db, PEDIDO_CREADO, pedido_id, datos)
         return redirect(url_for('pedidos.listar'))
 
     return _mostrar_formulario(db, 'Nuevo pedido', accion, _form_vacio())
@@ -240,7 +242,10 @@ def editar(pedido_id):
         if error:
             return _mostrar_formulario(db, 'Editar pedido', accion, _form_desde_request(), error)
         datos.pop('fecha')  # la fecha original del pedido no cambia
+        estado_anterior = pedido.get('estado')   # se guarda antes de actualizar
         db['pedidos'].update_one({'_id': oid}, {'$set': datos})
+        if datos['estado'] != estado_anterior:
+            notificar_pedido(db, ESTADO_CAMBIADO, oid, datos, estado_anterior)
         return redirect(url_for('pedidos.listar'))
 
     return _mostrar_formulario(db, 'Editar pedido', accion, _form_desde_pedido(pedido))

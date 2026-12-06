@@ -1,0 +1,95 @@
+from datetime import datetime
+
+from pymongo import DESCENDING
+
+# Colección 'notificaciones'
+#
+# Ejemplo de documento:
+# {
+#   "tipo": "estado_cambiado",
+#   "mensaje": "El pedido de Ana Rojas (mesa 2) pasó de \"pendiente\" a \"en preparación\"",
+#   "pedido_id": ObjectId("..."),
+#   "leida": false,
+#   "fecha": ISODate("2026-12-02T14:30:00Z"),
+#   "datos": {                      <- campos propios de cada tipo
+#       "cliente": "Ana Rojas", "mesa": 2, "total": 94.0,
+#       "estado_anterior": "pendiente", "estado_nuevo": "en preparación"
+#   }
+# }
+
+# Índices de la colección:
+#   fecha_desc -> fecha de más nueva a más antigua. Sirve para mostrar las
+#   notificaciones más recientes primero sin ordenar toda la colección.
+
+PEDIDO_CREADO = 'pedido_creado'
+ESTADO_CAMBIADO = 'estado_cambiado'
+TIPOS = [PEDIDO_CREADO, ESTADO_CAMBIADO]
+
+
+class Notificacion:
+    def __init__(self, tipo, mensaje, pedido_id, datos=None, leida=False, fecha=None):
+        self.tipo = tipo
+        self.mensaje = mensaje
+        self.pedido_id = pedido_id        # ObjectId del pedido
+        self.datos = datos or {}          # campos propios de cada tipo
+        self.leida = leida
+        self.fecha = fecha or datetime.now()
+
+    def toDBCollection(self):
+        return {
+            'tipo': self.tipo,
+            'mensaje': self.mensaje,
+            'pedido_id': self.pedido_id,
+            'leida': self.leida,
+            'fecha': self.fecha,
+            'datos': self.datos
+        }
+
+
+_indices_listos = False
+
+
+def crear_indices(db):
+    """Crea los índices de 'notificaciones'. Si ya existen, no hace nada."""
+    db['notificaciones'].create_index([('fecha', DESCENDING)], name='fecha_desc')
+
+
+def registrar_notificacion(db, tipo, mensaje, pedido_id, datos=None):
+    """Guarda una notificación nueva (sin leer) y devuelve su _id."""
+    global _indices_listos
+    if not _indices_listos:          # una sola vez por cada arranque de la app
+        crear_indices(db)
+        _indices_listos = True
+
+    notificacion = Notificacion(tipo, mensaje, pedido_id, datos)
+    return db['notificaciones'].insert_one(notificacion.toDBCollection()).inserted_id
+
+
+def notificar_pedido(db, tipo, pedido_id, pedido, estado_anterior=None):
+    """Crea la notificación de un pedido.
+
+    tipo: PEDIDO_CREADO o ESTADO_CAMBIADO.
+    pedido: documento del pedido (necesita cliente_id, mesa_id, items, total y estado).
+    estado_anterior: solo se usa en ESTADO_CAMBIADO.
+
+    Guarda una copia del cliente, la mesa y el total, para que el historial siga
+    siendo legible aunque el pedido o el cliente se eliminen después.
+    """
+    cliente = db['clientes'].find_one({'_id': pedido['cliente_id']}) or {}
+    mesa = db['mesas'].find_one({'_id': pedido['mesa_id']}) or {}
+    nombre = cliente.get('nombre', '(cliente eliminado)')
+    numero = mesa.get('numero', '?')
+    total = pedido.get('total') or 0
+
+    datos = {'cliente': nombre, 'mesa': numero, 'total': total}
+
+    if tipo == PEDIDO_CREADO:
+        datos['cantidad_platos'] = sum(i.get('cantidad', 0) for i in pedido.get('items', []))
+        mensaje = 'Nuevo pedido de %s en la mesa %s (total %.2f)' % (nombre, numero, total)
+    else:
+        datos['estado_anterior'] = estado_anterior
+        datos['estado_nuevo'] = pedido.get('estado')
+        mensaje = 'El pedido de %s (mesa %s) pasó de "%s" a "%s"' % (
+            nombre, numero, estado_anterior, pedido.get('estado'))
+
+    return registrar_notificacion(db, tipo, mensaje, pedido_id, datos)
