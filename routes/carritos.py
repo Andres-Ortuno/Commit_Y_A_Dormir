@@ -3,9 +3,10 @@ from datetime import datetime
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from flask import Blueprint, abort, jsonify, request
+from pymongo.errors import DuplicateKeyError
 
 from database import dbConnection
-from models.carrito import Carrito, calcular_total
+from models.carrito import Carrito, asegurar_indices, calcular_total
 
 carritos_bp = Blueprint('carritos', __name__, url_prefix='/carritos')
 
@@ -43,6 +44,7 @@ def _leer_plato_id():
 
 
 def _cliente_o_404(db, cliente_id):
+    asegurar_indices(db)
     oid = _objectid(cliente_id)
     if oid is None or db['clientes'].find_one({'_id': oid}) is None:
         abort(404)
@@ -125,14 +127,17 @@ def agregar(cliente_id):
         if item['plato_id'] == plato_oid:
             if item['cantidad'] + cantidad > MAX_CANTIDAD:
                 return _error('No puedes tener más de %d unidades de un mismo plato.' % MAX_CANTIDAD)
-            item['cantidad'] += cantidad
-            item['precio'] = precio
+            item['cantidad'] += cantidad   # nombre y precio se conservan: son los del momento
             break
     else:
         items.append({'plato_id': plato_oid, 'nombre': plato.get('nombre', ''),
                       'precio': precio, 'cantidad': cantidad})
 
-    carrito = _guardar(db, cliente_oid, carrito, items)
+    try:
+        carrito = _guardar(db, cliente_oid, carrito, items)
+    except DuplicateKeyError:
+        # Otra petición creó el carrito justo antes (índice único): hay que intentar de nuevo
+        return _error('El carrito se estaba creando en otra petición. Intenta de nuevo.', 409)
     return jsonify(_vista(cliente_oid, carrito)), 201
 
 
