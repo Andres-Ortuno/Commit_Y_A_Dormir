@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de ventas - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Reporte de ventas por día</h1>
+</div>
+
+<form class="row g-2 align-items-end mb-3" method="post" action="{{ url_for('reportes.actualizar') }}">
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="desde">Desde</label>
+        <input class="form-control" type="date" id="desde" name="desde" value="{{ desde }}" required>
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="hasta">Hasta</label>
+        <input class="form-control" type="date" id="hasta" name="hasta" value="{{ hasta }}" required>
+    </div>
+    <div class="col-md-6">
+        <button class="btn btn-primary" type="submit">Actualizar reporte</button>
+        <button class="btn btn-outline-secondary" type="submit" formmethod="get"
+                formaction="{{ url_for('reportes.listar') }}">Ver guardados</button>
+    </div>
+</form>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if actualizados is not none %}
+<div class="alert alert-success">Reporte actualizado: {{ actualizados }} día(s) calculados.</div>
+{% endif %}
+
+<p class="text-muted">
+    {% if ultima_actualizacion %}
+    Última actualización: {{ ultima_actualizacion.strftime('%d/%m/%Y %H:%M:%S') }}
+    {% else %}
+    Última actualización: todavía no se ha generado ningún reporte.
+    {% endif %}
+</p>
+
+{% if sin_pedidos %}
+<div class="alert alert-info">No hubo pedidos en este rango de fechas, por eso todos los valores están en cero.</div>
+{% endif %}
+
+{% if reportes %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th class="text-end">Pedidos</th>
+                <th class="text-end">Total de ventas</th>
+                <th class="text-end">Ticket promedio</th>
+                {% for c in categorias %}
+                <th class="text-end">{{ c }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reportes %}
+            <tr>
+                <td>{{ r.fecha.strftime('%d/%m/%Y') }}</td>
+                <td class="text-end">{{ r.get('cantidad_pedidos', 0) }}</td>
+                <td class="text-end">{{ '%.2f'|format(r.get('total_ventas', 0)) }}</td>
+                <td class="text-end">{{ '%.2f'|format(r.get('ticket_promedio', 0)) }}</td>
+                {% for c in categorias %}
+                <td class="text-end">{{ '%.2f'|format(r.get('ventas_por_categoria', {}).get(c, 0)) }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-secondary">No hay reportes guardados en este rango. Pulsa "Actualizar reporte" para generarlos.</div>
+{% endif %}
+{% endblock %}

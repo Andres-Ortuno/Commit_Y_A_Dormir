@@ -13,6 +13,8 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Mesas | Crear, listar, editar y eliminar mesas (número, capacidad, estado) |
 | Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) con foto. Búsqueda por nombre y rango de precio |
 | Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
+| Inicio | Tablero con el top 5 de platos más vendidos y los pedidos por hora (hora pico), con gráficos sencillos y botón "Actualizar tablero" |
+| Reportes | Reporte de ventas por día (total, cantidad de pedidos, ticket promedio y ventas por categoría). Se calcula con un pipeline de agregación y se guarda por fecha. Botón "Actualizar reporte" con rango de fechas |
 
 ## Requisitos
 
@@ -72,12 +74,12 @@ La cadena de conexión **nunca** se sube al repositorio. Se comparte por mensaje
 ## Estructura del proyecto
 
 ```
-app.py              arranca la app, registra las rutas y la página 404
+app.py              arranca la app, registra las rutas, el tablero de inicio y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
-models/             un archivo por entidad (cliente, mesa, plato, pedido)
+models/             un archivo por entidad (cliente, mesa, plato, pedido, notificación, reporte de ventas)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
 templates/          base.html, 404.html, index.html y una carpeta por entidad
 static/css/         estilos propios (estilos.css)
@@ -92,6 +94,8 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `reportes_platos` | top_platos (plato_id, nombre, cantidad, ingresos), ventas_por_hora (hora, pedidos, ingresos), generado_en |
+| `reportes_ventas` | fecha (día), total_ventas, cantidad_pedidos, ticket_promedio, ventas_por_categoria, actualizado_en |
 | `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
 
@@ -123,6 +127,72 @@ Cada tipo de notificación trae sus propios campos dentro de `datos` (por ejempl
 | `notificaciones` | `fecha_desc` (campo `fecha`, de más nueva a más antigua) | Mostrar las notificaciones más recientes primero sin ordenar toda la colección |
 
 El índice se crea solo al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
+
+## Reporte de ventas por día (`reportes_ventas`)
+
+Cada documento es el resumen de un día. Se calcula a partir de `pedidos` con dos pipelines de agregación (`$match` por rango de fechas y `$group` por día; el de categorías usa además `$unwind` y `$lookup` a `platos`) y se guarda con **upsert por fecha**: si el día ya tenía reporte, se actualiza; si no, se crea. Por eso se puede pulsar "Actualizar reporte" las veces que haga falta sin duplicar datos.
+
+```json
+{
+  "fecha": "2026-11-20T00:00:00Z",
+  "total_ventas": 94.0,
+  "cantidad_pedidos": 1,
+  "ticket_promedio": 94.0,
+  "ventas_por_categoria": {"Entrada": 0.0, "Plato fuerte": 70.0, "Postre": 24.0, "Bebida": 0.0},
+  "actualizado_en": "2026-12-07T10:15:00Z"
+}
+```
+
+- Se cuentan **todos los pedidos** del día, sin importar su estado.
+- Los días sin pedidos se guardan con todo en cero (sin errores).
+- Índice `fecha_unica` (único, sobre `fecha`): garantiza un solo reporte por día y hace posible el upsert.
+- Código: `models/reporte_ventas.py` (pipelines) y `routes/reportes.py`.
+
+## Platos más vendidos y horas pico (`reportes_platos`)
+
+El tablero de la página de inicio se calcula con dos pipelines de agregación sobre `pedidos` (`models/reporte_platos.py`). El resultado se guarda en la colección `reportes_platos` como **un solo documento** (`_id: "ultimo"`) que se reemplaza (upsert) cada vez que se pulsa "Actualizar tablero". Incluye `generado_en`, la fecha y hora de generación.
+
+**Pipeline 1: top 5 de platos** (cantidad e ingresos)
+
+```python
+[
+  {"$unwind": "$items"},                                   # un documento por cada plato del pedido
+  {"$group": {"_id": "$items.plato_id",                    # agrupa por plato
+              "cantidad": {"$sum": "$items.cantidad"},
+              "ingresos": {"$sum": {"$multiply": ["$items.cantidad", "$items.precio_unitario"]}}}},
+  {"$sort": {"cantidad": -1, "ingresos": -1, "_id": 1}},   # más vendido primero; si empatan, más ingresos
+  {"$limit": 5},                                           # solo el top 5
+  {"$lookup": {"from": "platos", "localField": "_id",      # trae el nombre del plato
+               "foreignField": "_id", "as": "plato"}}
+]
+```
+
+**Pipeline 2: ventas por hora**
+
+```python
+[
+  {"$group": {"_id": {"$hour": "$fecha"},                  # hora del pedido (0 a 23)
+              "pedidos": {"$sum": 1},
+              "ingresos": {"$sum": "$total"}}},
+  {"$sort": {"_id": 1}}
+]
+```
+
+Después de los pipelines, el código completa las 24 horas (las que no tienen pedidos quedan en cero), de modo que el gráfico siempre muestra el día completo.
+
+```json
+{
+  "_id": "ultimo",
+  "top_platos": [{"plato_id": "ObjectId(...)", "nombre": "Silpancho", "cantidad": 2, "ingresos": 70.0}],
+  "ventas_por_hora": [{"hora": 13, "pedidos": 1, "ingresos": 94.0}],
+  "generado_en": "2026-12-07T10:15:00Z"
+}
+```
+
+- Se cuentan **todos los pedidos**, sin importar su estado ni su fecha.
+- `$hour` usa la hora tal como se guardó el pedido (hora del servidor, sin conversión de zona horaria).
+- Sin pedidos: el top queda vacío y las 24 horas en cero, sin errores.
+- Esta colección no necesita índices: se busca siempre por `_id`.
 
 ## Documentación
 

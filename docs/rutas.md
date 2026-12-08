@@ -23,7 +23,8 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| GET | `/` | Página de inicio con accesos a las 4 secciones |
+| GET | `/` | Página de inicio con accesos a las secciones y el tablero de platos más vendidos y horas pico |
+| POST | `/reportes/platos/actualizar` | Botón "Actualizar tablero": recalcula el top 5 y las ventas por hora, los guarda en `reportes_platos` y vuelve al inicio (302) |
 | GET | cualquier ruta inexistente | Página 404 con botón para volver al inicio |
 
 ## Clientes
@@ -77,6 +78,20 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 | GET, POST | `/pedidos/<id>/eliminar` | Confirmación (GET) y borrado (POST) |
 
 **Validaciones:** cliente y mesa deben existir; el estado es uno de los tres válidos; al menos un plato con cantidad entre 1 y 99; no se puede pedir un plato no disponible (al editar, se conservan los que el pedido ya tenía). El precio de cada plato se toma de la base de datos, no del formulario. Archivo: `routes/pedidos.py`.
+
+## Reportes
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/reportes/` | Tabla de reportes diarios guardados de los últimos 30 días y hora de la última actualización |
+| GET | `/reportes/?desde=2026-11-01&hasta=2026-11-30` | Muestra los reportes guardados dentro del rango |
+| POST | `/reportes/actualizar` | Botón "Actualizar reporte": calcula el reporte de cada día del rango (`desde`, `hasta`) y lo guarda con upsert por fecha. Redirige (302) a la lista con ese rango |
+
+**Validaciones:** las dos fechas son obligatorias y válidas; la de inicio no puede ser posterior a la final; el rango no puede pasar de 366 días. Si algo falla, responde 400 con el mensaje y no guarda nada. Si no hay pedidos en el rango, se guardan y muestran los días con todo en cero. Archivos: `routes/reportes.py` y `models/reporte_ventas.py`.
+
+## Tablero de inicio
+
+El tablero de `/` lee el documento guardado en `reportes_platos`; no calcula nada al abrir la página. Si todavía no se generó, muestra un aviso y el botón "Actualizar tablero". Si no hay conexión con la base de datos, el inicio se muestra igual con un aviso. Archivos: `models/reporte_platos.py`, `routes/reportes.py` y `templates/_tablero.html`.
 
 ## Búsquedas
 
