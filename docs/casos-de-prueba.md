@@ -99,6 +99,13 @@ Estas notificaciones se revisan en MongoDB Atlas: Data Explorer, base `restauran
 | NO-05 | Índice por fecha descendente | En Atlas abrir la colección `notificaciones` y entrar a la pestaña Indexes | Existe el índice `fecha_desc` sobre el campo `fecha` en orden descendente (-1) | | |
 | NO-06 | Crear los índices con el script | Ejecutar `python crear_indices.py` dos veces seguidas | Imprime "Índices creados en: notificaciones (fecha_desc)" las dos veces, sin errores y sin índices duplicados | | |
 | NO-07 | El índice se usa al ordenar | En Atlas, en la colección `notificaciones`, buscar con filtro `{}` y ordenar por `{ fecha: -1 }`; pulsar Explain | El plan usa el índice `fecha_desc` (IXSCAN) y no revisa toda la colección | | |
+| NO-08 | Ver la bandeja | Entrar a Notificaciones desde el menú | Se ve la lista con el tipo, el mensaje, la fecha y el enlace "Ver pedido" de cada notificación, con las más recientes arriba | | |
+| NO-09 | La más nueva aparece primero | Crear un pedido y volver a Notificaciones | La notificación del pedido nuevo está arriba de todas y marcada como "Nueva" | | |
+| NO-10 | Paginación de 10 en 10 | Ejecutar `python seed_notificaciones.py` (crea 25) y abrir Notificaciones | La primera página muestra 10 y dice "Página 1 de 3" (o más páginas si ya había otras). "Siguiente" lleva a las 10 siguientes, la última página muestra las restantes, y "Anterior" y "Siguiente" se desactivan en los extremos | | |
+| NO-11 | Página que no existe | Abrir `/notificaciones/?pagina=99` y luego `/notificaciones/?pagina=abc` | La primera muestra la última página y la segunda muestra la primera, sin errores | | |
+| NO-12 | Contador en el menú | Mirar el menú en cualquier sección (Clientes, Platos, Pedidos...) | "Notificaciones" muestra un número rojo con la cantidad de no leídas. Al crear un pedido y recargar, el número sube en 1 | | |
+| NO-13 | Sin notificaciones sin leer | Con la colección vacía (o con todas marcadas como leídas en Atlas), mirar el menú | "Notificaciones" aparece sin ningún número | | |
+| NO-14 | Notificación de un pedido eliminado | Eliminar un pedido que tenga notificaciones y abrir la bandeja | Las notificaciones siguen ahí y en lugar de "Ver pedido" dicen "(pedido eliminado)" | | |
 
 ## General
 

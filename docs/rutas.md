@@ -78,6 +78,15 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 
 **Validaciones:** cliente y mesa deben existir; el estado es uno de los tres válidos; al menos un plato con cantidad entre 1 y 99; no se puede pedir un plato no disponible (al editar, se conservan los que el pedido ya tenía). El precio de cada plato se toma de la base de datos, no del formulario. Archivo: `routes/pedidos.py`.
 
+## Notificaciones
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/notificaciones/` | Bandeja: las notificaciones más recientes primero, de 10 en 10 |
+| GET | `/notificaciones/?pagina=2` | Muestra la página pedida. Si la página no existe muestra la última; si no es un número, la primera |
+
+Cada notificación indica su tipo, el mensaje, la fecha, si es nueva (sin leer) y un enlace al pedido, que se reemplaza por "(pedido eliminado)" cuando el pedido ya no existe. El menú superior muestra en todas las páginas cuántas notificaciones siguen sin leer (hasta "99+"). Archivo: `routes/notificaciones.py`.
+
 ## Búsquedas
 
 - Se ignoran mayúsculas y tildes: buscar `mani` encuentra "Sopa de maní".

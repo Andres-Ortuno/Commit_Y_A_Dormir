@@ -25,6 +25,8 @@ PEDIDO_CREADO = 'pedido_creado'
 ESTADO_CAMBIADO = 'estado_cambiado'
 TIPOS = [PEDIDO_CREADO, ESTADO_CAMBIADO]
 
+POR_PAGINA = 10   # notificaciones que se muestran en cada página de la bandeja
+
 
 class Notificacion:
     def __init__(self, tipo, mensaje, pedido_id, datos=None, leida=False, fecha=None):
@@ -47,6 +49,11 @@ class Notificacion:
 
 
 _indices_listos = False
+
+
+def contar_no_leidas(db):
+    """Cuántas notificaciones siguen sin leer (es el número del navbar)."""
+    return db['notificaciones'].count_documents({'leida': False})
 
 
 def crear_indices(db):

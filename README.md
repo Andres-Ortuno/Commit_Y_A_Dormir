@@ -13,6 +13,7 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Mesas | Crear, listar, editar y eliminar mesas (número, capacidad, estado) |
 | Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) con foto. Búsqueda por nombre y rango de precio |
 | Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
+| Notificaciones | Bandeja con las más recientes primero (10 por página) y contador de no leídas en el menú |
 
 ## Requisitos
 
@@ -76,6 +77,7 @@ app.py              arranca la app, registra las rutas y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
+seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video)
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
