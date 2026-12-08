@@ -5,7 +5,10 @@ from pymongo import ASCENDING
 # Colección 'carritos'
 # Un carrito 'activo' por cliente. Se guarda en la base de datos (no en la sesión),
 # por eso no se pierde al cerrar el navegador.
-ESTADOS = ['activo', 'finalizado']
+ESTADOS = ['activo', 'confirmado']
+
+# Un carrito activo que no cambia en este tiempo se borra solo (índice TTL)
+HORAS_VIGENCIA = 48
 
 
 def calcular_total(items):
@@ -38,11 +41,20 @@ def asegurar_indices(db):
     """Índice único: un solo carrito 'activo' por cliente.
 
     Es parcial: solo cuenta los carritos activos, así un cliente puede tener
-    varios carritos 'finalizado' en su historial. Crearlo de nuevo no hace nada.
+    varios carritos 'confirmado' en su historial. Crearlo de nuevo no hace nada.
     """
     global _indices_listos
     if _indices_listos:
         return
+    # TTL: borra los carritos 'activo' sin cambios en HORAS_VIGENCIA horas.
+    # Los 'confirmado' no se tocan (el filtro parcial solo mira los activos).
+    # MongoDB revisa los vencidos cada ~60 segundos, así que el borrado no es exacto.
+    db['carritos'].create_index(
+        [('fecha_actualizacion', ASCENDING)],
+        expireAfterSeconds=HORAS_VIGENCIA * 3600,
+        partialFilterExpression={'estado': 'activo'},
+        name='vence_carrito_activo_sin_cambios'
+    )
     db['carritos'].create_index(
         [('cliente_id', ASCENDING)],
         unique=True,

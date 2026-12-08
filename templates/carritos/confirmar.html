@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar carrito - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<h1 class="mb-1">Confirmar carrito</h1>
+<p class="text-muted">Cliente: {{ cliente.nombre }}</p>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+{% if avisos %}
+<div class="alert alert-warning">
+    <ul class="mb-0">
+        {% for a in avisos %}
+        <li>{{ a }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if items %}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Plato</th>
+                <th class="text-end">Precio</th>
+                <th class="text-end">Cantidad</th>
+                <th class="text-end">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in items %}
+            <tr>
+                <td>{{ i.nombre }}</td>
+                <td class="text-end">{{ '%.2f'|format(i.precio) }}</td>
+                <td class="text-end">{{ i.cantidad }}</td>
+                <td class="text-end">{{ '%.2f'|format(i.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="3" class="text-end">Total</th>
+                <th class="text-end">{{ '%.2f'|format(total) }}</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<form method="post" action="{{ accion }}">
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label" for="mesa_id">Mesa</label>
+            <select class="form-select" id="mesa_id" name="mesa_id" required>
+                <option value="">Elige una mesa</option>
+                {% for m in mesas %}
+                <option value="{{ m._id }}" {{ 'selected' if m._id|string == mesa_id }}>
+                    Mesa {{ m.numero }} - {{ m.capacidad }} personas ({{ m.estado }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <button class="btn btn-primary" type="submit">Confirmar</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('platos.listar') }}">Seguir viendo el menú</a>
+</form>
+{% else %}
+<div class="alert alert-info">
+    Tu carrito está vacío. Agrega platos del menú para poder confirmar el pedido.
+</div>
+<a class="btn btn-primary" href="{{ url_for('platos.listar') }}">Ver el menú</a>
+{% endif %}
+{% endblock %}

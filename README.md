@@ -76,7 +76,7 @@ app.py              arranca la app, registra las rutas y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
-models/             un archivo por entidad (cliente, mesa, plato, pedido)
+models/             un archivo por entidad (cliente, mesa, plato, pedido, carrito)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
 templates/          base.html, 404.html, index.html y una carpeta por entidad
 static/css/         estilos propios (estilos.css)
@@ -91,6 +91,7 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `carritos` | cliente_id, items (plato_id, nombre, precio, cantidad), total, estado (activo, confirmado), fecha_actualizacion, pedido_id (al confirmar). Índices: un solo carrito activo por cliente (único) y vencimiento TTL de 48 horas para los activos sin cambios |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
 
 ## Documentación

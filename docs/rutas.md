@@ -78,6 +78,27 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 
 **Validaciones:** cliente y mesa deben existir; el estado es uno de los tres válidos; al menos un plato con cantidad entre 1 y 99; no se puede pedir un plato no disponible (al editar, se conservan los que el pedido ya tenía). El precio de cada plato se toma de la base de datos, no del formulario. Archivo: `routes/pedidos.py`.
 
+## Carritos
+
+Las rutas de ver, agregar, cambiar cantidad y quitar responden JSON; la de confirmar responde páginas HTML. Cada cliente tiene un carrito `activo` guardado en la colección `carritos`, por lo que no se pierde al cerrar el navegador. El total se recalcula solo en cada cambio y se actualiza `fecha_actualizacion`.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/carritos/<cliente_id>` | Carrito activo del cliente (vacío si aún no agregó nada) |
+| POST | `/carritos/<cliente_id>/items` | Agrega un plato (`plato_id`, `cantidad`; por defecto 1). Si ya estaba, suma la cantidad. 201 |
+| POST | `/carritos/<cliente_id>/items/<plato_id>/cantidad` | Cambia la cantidad de un plato del carrito (`cantidad`, 1 a 99) |
+| POST | `/carritos/<cliente_id>/items/<plato_id>/quitar` | Quita el plato del carrito |
+| GET | `/carritos/<cliente_id>/confirmar` | Página del carrito con el botón **Confirmar** y la lista de mesas. Si está vacío, muestra el mensaje "Tu carrito está vacío" |
+| POST | `/carritos/<cliente_id>/confirmar` | Crea el pedido (estado `pendiente`) con los platos del carrito y redirige (302) a su detalle |
+
+**Confirmar:** pide la mesa (obligatoria). Antes de crear el pedido revalida cada plato contra el menú: si alguno ya no está disponible se quita del carrito, y si cambió el precio se actualiza. En ese caso responde 409, **no crea el pedido** y muestra los cambios con el total nuevo para confirmar de nuevo. Si el carrito está vacío responde 400 con un mensaje claro. Al confirmar, el carrito pasa a `confirmado` (no se borra) y guarda el `pedido_id`; el cliente puede empezar un carrito nuevo.
+
+**Vencimiento:** un carrito `activo` que no cambia en 48 horas se borra solo (índice TTL sobre `fecha_actualizacion`). Los `confirmado` no vencen. MongoDB revisa los vencidos cada ~60 segundos, así que el borrado no es exacto al minuto.
+
+**Reglas:** cada cliente tiene un solo carrito `activo` (índice único parcial en `cliente_id`, creado automáticamente). Cada ítem guarda el nombre y el precio del momento en que se agregó el plato, y no cambian aunque el menú se modifique después.
+
+**Validaciones:** el cliente debe existir (404); el plato debe existir y estar disponible; la cantidad es un entero de 1 a 99 (también en total por plato); el nombre y el precio se toman de la base de datos, no del formulario. Un plato que no está en el carrito responde 404. Archivo: `routes/carritos.py`.
+
 ## Búsquedas
 
 - Se ignoran mayúsculas y tildes: buscar `mani` encuentra "Sopa de maní".
