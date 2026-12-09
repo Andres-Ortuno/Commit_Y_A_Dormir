@@ -42,10 +42,7 @@ def dbConnection():
         )
         # MongoClient no conecta de verdad hasta usarse; el ping lo comprueba
         _client.admin.command("ping")
-        db = _client[DB_NAME]
-        # Una sola reseña por cliente y plato (índice único compuesto)
-        db["resenas"].create_index([("plato_id", 1), ("cliente_id", 1)], unique=True)
-        _db = db
+        _db = _client[DB_NAME]
     except (ConnectionFailure, ConfigurationError) as e:
         raise RuntimeError(f"Error de conexión con la base de datos: {e}") from e
 

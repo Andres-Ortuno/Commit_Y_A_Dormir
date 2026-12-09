@@ -6,6 +6,7 @@ from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 from database import dbConnection
 from models.cliente import Cliente
+from utils import normalizar
 
 clientes_bp = Blueprint('clientes', __name__, url_prefix='/clientes')
 
@@ -48,9 +49,13 @@ def _leer_formulario(db, actual_id=None):
     return Cliente(nombre, telefono, email).toDBCollection(), None
 
 
-def _mostrar_lista(db, error=None):
+def _mostrar_lista(db):
+    q = request.args.get('q', '').strip()
     clientes = list(db['clientes'].find().sort('nombre', 1))
-    return render_template('clientes/lista.html', clientes=clientes, error=error), (409 if error else 200)
+    total = len(clientes)
+    if q:
+        clientes = [c for c in clientes if normalizar(q) in normalizar(c.get('nombre', ''))]
+    return render_template('clientes/lista.html', clientes=clientes, q=q, total=total)
 
 
 def _mostrar_formulario(titulo, accion, form, error=None):
@@ -63,7 +68,7 @@ def _mostrar_formulario(titulo, accion, form, error=None):
 # IMPORTANTE: mantener el nombre de la función 'listar', el navbar de base.html la usa
 @clientes_bp.route('/')
 def listar():
-    """READ: lista de clientes."""
+    """READ: lista de clientes, con búsqueda por nombre (?q=ana)."""
     return _mostrar_lista(dbConnection())
 
 
@@ -107,19 +112,28 @@ def editar(cliente_id):
     return _mostrar_formulario('Editar cliente', accion, form)
 
 
-@clientes_bp.route('/<cliente_id>/eliminar', methods=['POST'])
+@clientes_bp.route('/<cliente_id>/eliminar', methods=['GET', 'POST'])
 def eliminar(cliente_id):
-    """DELETE: elimina el cliente (si no tiene pedidos)."""
+    """DELETE: GET muestra la confirmación y POST elimina (si el cliente no tiene pedidos)."""
     db = dbConnection()
     oid = _objectid(cliente_id)
     cliente = db['clientes'].find_one({'_id': oid}) if oid else None
     if cliente is None:
         abort(404)
 
+    nombre = cliente.get('nombre', '')
+    bloqueo = None
     if db['pedidos'].find_one({'cliente_id': oid}) is not None:
-        return _mostrar_lista(db, 'No se puede eliminar a "%s": tiene pedidos registrados.'
-                              % cliente.get('nombre', ''))
+        bloqueo = 'No se puede eliminar a "%s": tiene pedidos registrados.' % nombre
 
-    db['clientes'].delete_one({'_id': oid})
-    db['resenas'].delete_many({'cliente_id': oid})
-    return redirect(url_for('clientes.listar'))
+    if request.method == 'POST' and bloqueo is None:
+        db['clientes'].delete_one({'_id': oid})
+        return redirect(url_for('clientes.listar'))
+
+    return render_template('confirmar_eliminar.html', titulo='Eliminar cliente',
+                           pregunta='¿Seguro que quieres eliminar a "%s"?' % nombre,
+                           detalles=['Teléfono: %s' % cliente.get('telefono', ''),
+                                     'Email: %s' % cliente.get('email', '')],
+                           bloqueo=bloqueo,
+                           accion=url_for('clientes.eliminar', cliente_id=cliente_id),
+                           volver=url_for('clientes.listar')), (409 if bloqueo and request.method == 'POST' else 200)
