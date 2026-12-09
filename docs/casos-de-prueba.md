@@ -153,6 +153,28 @@ Estas notificaciones se revisan en MongoDB Atlas: Data Explorer, base `restauran
 | NO-23 | Las no leídas no se eliminan | En Atlas revisar una notificación sin leer | No tiene el campo `fecha_lectura`, así que el TTL no la toca aunque tenga más de 30 días | | |
 | NO-24 | Eliminación automática | Ejecutar `python seed_notificaciones.py --vencidas`, abrir la bandeja y esperar 2 minutos antes de recargar | Las 3 notificaciones "vencida de ejemplo" desaparecen solas | | |
 
+## Reseñas
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |
+|---|---|---|---|---|---|
+| RE-01 | Crear una reseña | En Platos, clic en "Sin reseñas" de Silpancho. Ana Rojas, 5 estrellas, comentario. Publicar | Aparece la reseña en la lista | | |
+| RE-02 | Reseña repetida | Volver a publicar con Ana Rojas en el mismo plato | No se guarda. Mensaje "ya reseñó este plato" | | |
+| RE-03 | Promedio | Agregar Luis Mendoza con 4 estrellas y volver al menú | Silpancho muestra 4.5 (2 reseñas) | | |
+| RE-04 | Editar | Editar la reseña de Ana y poner 3 estrellas | El promedio pasa a 3.5 | | |
+| RE-05 | Eliminar | Eliminar la reseña de Luis y confirmar | Desaparece y el promedio pasa a 3.0 | | |
+| RE-06 | Comentario largo | Escribir más de 300 caracteres | El campo no permite pasar de 300 | | |
+
+## Respuestas a reseñas
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |
+|---|---|---|---|---|---|
+| RS-01 | Reseña sin respuestas | Abrir las reseñas de un plato con una reseña nueva | Se ve sin errores y con el enlace "Responder" | | |
+| RS-02 | Responder | "Responder", nombre Administrador, texto. Enviar | La respuesta aparece indentada bajo la reseña | | |
+| RS-03 | Segundo nivel | "Responder a Administrador", escribir y enviar | Aparece con más indentación y sin opción de responder | | |
+| RS-04 | Texto largo | Escribir más de 500 caracteres | El campo no permite pasar de 500 | | |
+| RS-05 | Eliminar sub-respuesta | Eliminar la del segundo nivel y confirmar | Solo desaparece esa | | |
+| RS-06 | Eliminar respuesta | Eliminar la del primer nivel y confirmar | Desaparece junto con las que tenía debajo | | |
+
 ## General
 
 | ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |

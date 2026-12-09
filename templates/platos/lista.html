@@ -37,7 +37,7 @@
 <div class="table-responsive">
     <table class="table align-middle">
         <thead>
-            <tr><th></th><th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th>Disponible</th><th></th></tr>
+            <tr><th></th><th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th>Disponible</th><th>Reseñas</th><th></th></tr>
         </thead>
         <tbody>
             {% for p in platos %}
@@ -62,6 +62,17 @@
                     {% else %}
                     <span class="badge text-bg-secondary">No</span>
                     {% endif %}
+                </td>
+                <td class="text-nowrap">
+                    {% set r = resumen.get(p._id) %}
+                    <a href="{{ url_for('resenas.listar', plato_id=p._id|string) }}">
+                        {% if r %}
+                        <span class="estrellas" aria-hidden="true">★</span>
+                        {{ '%.1f'|format(r.promedio) }} ({{ r.cantidad }} {{ 'reseña' if r.cantidad == 1 else 'reseñas' }})
+                        {% else %}
+                        Sin reseñas
+                        {% endif %}
+                    </a>
                 </td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('platos.editar', plato_id=p._id|string) }}">Editar</a>

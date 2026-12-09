@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% import 'resenas/_hilo.html' as hilo %}
+
+{% block title %}Reseñas de {{ plato.nombre }} - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Reseñas de {{ plato.nombre }}</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for('platos.listar') }}">Volver al menú</a>
+</div>
+
+<p>
+    {% if resenas %}
+    <span class="estrellas" aria-hidden="true">★</span>
+    <strong>{{ '%.1f'|format(promedio) }}</strong> de {{ max_estrellas }}
+    ({{ resenas|length }} {{ 'reseña' if resenas|length == 1 else 'reseñas' }})
+    {% else %}
+    Este plato todavía no tiene reseñas.
+    {% endif %}
+</p>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+<h2 class="h5">Escribir una reseña</h2>
+<form method="post" action="{{ url_for('resenas.listar', plato_id=plato._id|string) }}"
+      class="row g-3 mb-4" style="max-width: 640px;">
+    <div class="col-md-8">
+        <label class="form-label" for="cliente_id">Cliente</label>
+        <select class="form-select" id="cliente_id" name="cliente_id" required>
+            <option value="">Elige un cliente</option>
+            {% for c in clientes %}
+            <option value="{{ c._id }}" {{ 'selected' if c._id|string == form.cliente_id }}>{{ c.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% include 'resenas/_campos.html' %}
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">Publicar reseña</button>
+    </div>
+</form>
+
+{% if resenas %}
+<ul class="list-group" style="max-width: 640px;">
+    {% for r in resenas %}
+    <li class="list-group-item">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <strong>{{ nombres.get(r.cliente_id, '(cliente eliminado)') }}</strong>
+            <span class="small text-muted">{{ r.fecha.strftime('%d/%m/%Y') }}</span>
+        </div>
+        <div class="estrellas" role="img" aria-label="{{ r.estrellas }} de {{ max_estrellas }} estrellas">{{ '★' * r.estrellas }}{{ '☆' * (max_estrellas - r.estrellas) }}</div>
+        {% if r.comentario %}<p class="comentario mb-2">{{ r.comentario }}</p>{% endif %}
+        <a class="btn btn-sm btn-outline-primary"
+           href="{{ url_for('resenas.editar', plato_id=plato._id|string, resena_id=r._id|string) }}">Editar</a>
+        <a class="btn btn-sm btn-outline-danger"
+           href="{{ url_for('resenas.eliminar', plato_id=plato._id|string, resena_id=r._id|string) }}">Eliminar</a>
+
+        {% set pid = plato._id|string %}
+        {% set rid = r._id|string %}
+        {{ hilo.formulario(url_for('resenas.responder', plato_id=pid, resena_id=rid), rid,
+                           'Responder', borrador, max_autor, max_respuesta, 'Administrador') }}
+
+        {% if r.get('respuestas') %}
+        <ul class="hilo">
+            {% for resp in r.respuestas %}
+            {% set sid = resp._id|string %}
+            <li>
+                {{ hilo.mensaje(resp,
+                                url_for('resenas.eliminar_respuesta', plato_id=pid, resena_id=rid, respuesta_id=sid)) }}
+                {{ hilo.formulario(url_for('resenas.responder_respuesta', plato_id=pid, resena_id=rid, respuesta_id=sid), sid,
+                                   'Responder a ' ~ resp.autor, borrador, max_autor, max_respuesta) }}
+                {% if resp.get('respuestas') %}
+                <ul class="hilo">
+                    {% for sub in resp.respuestas %}
+                    <li>
+                        {{ hilo.mensaje(sub,
+                                        url_for('resenas.eliminar_subrespuesta', plato_id=pid, resena_id=rid,
+                                                respuesta_id=sid, sub_id=sub._id|string)) }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -79,6 +79,18 @@ main { flex: 1; }
     border-top: 1px solid #e6ddd3;
 }
 
+/* Reseñas */
+.estrellas { color: var(--color-principal-oscuro); }
+.comentario { white-space: pre-line; overflow-wrap: anywhere; }
+.responder { color: var(--color-principal-oscuro); cursor: pointer; }
+.hilo {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding-left: 1rem;
+    border-left: 3px solid #e8a087;
+}
+.hilo > li + li { margin-top: 0.75rem; }
+
 /* Página 404 */
 .pagina-error {
     min-height: 50vh;
