@@ -5,28 +5,74 @@
 {% block content %}
 {% set tipos = {'pedido_creado': ('Nuevo pedido', 'info'), 'estado_cambiado': ('Cambio de estado', 'warning')} %}
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
     <h1 class="mb-0">Notificaciones</h1>
-    <span class="text-muted">{{ no_leidas }} sin leer · {{ total }} en total</span>
+    <div class="d-flex align-items-center gap-3">
+        <span class="text-muted">{{ no_leidas }} sin leer · {{ total_general }} en total</span>
+        {% if no_leidas %}
+        <form method="post" action="{{ url_for('notificaciones.leer_todas') }}">
+            <input type="hidden" name="volver" value="{{ volver }}">
+            <button class="btn btn-sm btn-outline-primary" type="submit">Marcar todas como leídas</button>
+        </form>
+        {% endif %}
+    </div>
 </div>
+<p class="small text-muted mb-3">Las notificaciones leídas se eliminan solas a los {{ dias_retencion }} días de haberlas leído.</p>
+
+<form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('notificaciones.listar') }}">
+    <div class="col-md-4">
+        <label class="form-label" for="tipo">Tipo</label>
+        <select class="form-select" id="tipo" name="tipo">
+            <option value="">Todos</option>
+            {% for clave, info in tipos.items() %}
+            <option value="{{ clave }}" {{ 'selected' if clave == tipo }}>{{ info[0] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="lectura">Estado</label>
+        <select class="form-select" id="lectura" name="lectura">
+            <option value="">Todas</option>
+            <option value="no_leidas" {{ 'selected' if lectura == 'no_leidas' }}>Sin leer</option>
+            <option value="leidas" {{ 'selected' if lectura == 'leidas' }}>Leídas</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+        {% if hay_filtro %}<a class="btn btn-outline-secondary" href="{{ url_for('notificaciones.listar') }}">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+{% if hay_filtro %}<p class="text-muted">{{ total }} resultado(s) con estos filtros</p>{% endif %}
 
 {% if notificaciones %}
 <ul class="list-group mb-3">
     {% for n in notificaciones %}
-    {% set tipo = tipos.get(n.tipo, (n.tipo, 'secondary')) %}
-    <li class="list-group-item{{ '' if n.leida else ' notificacion-nueva' }}">
-        <span class="badge text-bg-{{ tipo[1] }} me-2">{{ tipo[0] }}</span>
-        {% if not n.leida %}<span class="badge text-bg-danger me-2">Nueva</span>{% endif %}
-        <span class="{{ '' if n.leida else 'fw-semibold' }}">{{ n.mensaje }}</span>
-        <div class="small text-muted mt-1">
-            {{ n.fecha.strftime('%d/%m/%Y %H:%M') if n.fecha.strftime is defined else n.fecha }}
-            ·
-            {% if n.pedido_existe %}
-            <a href="{{ url_for('pedidos.detalle', pedido_id=n.pedido_id|string) }}">Ver pedido</a>
-            {% else %}
-            (pedido eliminado)
-            {% endif %}
+    {% set info = tipos.get(n.tipo, (n.tipo, 'secondary')) %}
+    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-start gap-2{{ '' if n.leida else ' notificacion-nueva' }}">
+        <div>
+            <span class="badge text-bg-{{ info[1] }} me-2">{{ info[0] }}</span>
+            {% if not n.leida %}<span class="badge text-bg-danger me-2">Nueva</span>{% endif %}
+            <span class="{{ '' if n.leida else 'fw-semibold' }}">{{ n.mensaje }}</span>
+            <div class="small text-muted mt-1">
+                {{ n.fecha.strftime('%d/%m/%Y %H:%M') if n.fecha.strftime is defined else n.fecha }}
+                ·
+                {% if n.pedido_existe %}
+                <a href="{{ url_for('pedidos.detalle', pedido_id=n.pedido_id|string) }}">Ver pedido</a>
+                {% else %}
+                (pedido eliminado)
+                {% endif %}
+                {% if n.fecha_lectura %}
+                · Leída el {{ n.fecha_lectura.strftime('%d/%m/%Y %H:%M') if n.fecha_lectura.strftime is defined else n.fecha_lectura }}
+                {% endif %}
+            </div>
         </div>
+        {% if not n.leida %}
+        <form method="post" action="{{ url_for('notificaciones.leer', notificacion_id=n._id|string) }}">
+            <input type="hidden" name="volver" value="{{ volver }}">
+            <button class="btn btn-sm btn-outline-secondary" type="submit">Marcar como leída</button>
+        </form>
+        {% endif %}
     </li>
     {% endfor %}
 </ul>
@@ -35,17 +81,17 @@
 <nav aria-label="Páginas de notificaciones" class="d-flex flex-wrap align-items-center gap-3">
     <ul class="pagination mb-0">
         <li class="page-item{{ ' disabled' if pagina <= 1 }}">
-            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=pagina - 1) }}"
+            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=pagina - 1, tipo=tipo, lectura=lectura) }}"
                {% if pagina <= 1 %}tabindex="-1" aria-disabled="true"{% endif %}>Anterior</a>
         </li>
         {% for n in ventana %}
         <li class="page-item{{ ' active' if n == pagina }}">
-            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=n) }}"
+            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=n, tipo=tipo, lectura=lectura) }}"
                {% if n == pagina %}aria-current="page"{% endif %}>{{ n }}</a>
         </li>
         {% endfor %}
         <li class="page-item{{ ' disabled' if pagina >= paginas }}">
-            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=pagina + 1) }}"
+            <a class="page-link" href="{{ url_for('notificaciones.listar', pagina=pagina + 1, tipo=tipo, lectura=lectura) }}"
                {% if pagina >= paginas %}tabindex="-1" aria-disabled="true"{% endif %}>Siguiente</a>
         </li>
     </ul>
@@ -53,6 +99,8 @@
 </nav>
 {% endif %}
 
+{% elif hay_filtro %}
+<div class="alert alert-secondary">No hay notificaciones con estos filtros.</div>
 {% else %}
 <div class="alert alert-secondary">
     Todavía no hay notificaciones. Aparecen cuando se crea un pedido o cambia de estado.

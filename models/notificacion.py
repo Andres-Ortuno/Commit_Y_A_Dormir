@@ -11,6 +11,7 @@ from pymongo import DESCENDING
 #   "pedido_id": ObjectId("..."),
 #   "leida": false,
 #   "fecha": ISODate("2026-12-02T14:30:00Z"),
+#   "fecha_lectura": ISODate(...), <- solo existe cuando se marca como leída
 #   "datos": {                      <- campos propios de cada tipo
 #       "cliente": "Ana Rojas", "mesa": 2, "total": 94.0,
 #       "estado_anterior": "pendiente", "estado_nuevo": "en preparación"
@@ -20,25 +21,30 @@ from pymongo import DESCENDING
 # Índices de la colección:
 #   fecha_desc -> fecha de más nueva a más antigua. Sirve para mostrar las
 #   notificaciones más recientes primero sin ordenar toda la colección.
+#   leidas_ttl -> índice TTL sobre fecha_lectura. MongoDB elimina solo cada
+#   notificación 30 días después de la fecha en que se leyó. Las que siguen
+#   sin leer no tienen fecha_lectura, así que nunca se eliminan.
 
 PEDIDO_CREADO = 'pedido_creado'
 ESTADO_CAMBIADO = 'estado_cambiado'
 TIPOS = [PEDIDO_CREADO, ESTADO_CAMBIADO]
 
 POR_PAGINA = 10   # notificaciones que se muestran en cada página de la bandeja
+DIAS_RETENCION = 30   # días que se conserva una notificación después de leerla
 
 
 class Notificacion:
-    def __init__(self, tipo, mensaje, pedido_id, datos=None, leida=False, fecha=None):
+    def __init__(self, tipo, mensaje, pedido_id, datos=None, leida=False, fecha=None, fecha_lectura=None):
         self.tipo = tipo
         self.mensaje = mensaje
         self.pedido_id = pedido_id        # ObjectId del pedido
         self.datos = datos or {}          # campos propios de cada tipo
         self.leida = leida
         self.fecha = fecha or datetime.now()
+        self.fecha_lectura = fecha_lectura   # cuándo se leyó (None mientras esté sin leer)
 
     def toDBCollection(self):
-        return {
+        documento = {
             'tipo': self.tipo,
             'mensaje': self.mensaje,
             'pedido_id': self.pedido_id,
@@ -46,6 +52,9 @@ class Notificacion:
             'fecha': self.fecha,
             'datos': self.datos
         }
+        if self.fecha_lectura is not None:
+            documento['fecha_lectura'] = self.fecha_lectura   # solo existe cuando se leyó
+        return documento
 
 
 _indices_listos = False
@@ -56,9 +65,37 @@ def contar_no_leidas(db):
     return db['notificaciones'].count_documents({'leida': False})
 
 
+def marcar_leida(db, notificacion_id):
+    """Marca UNA notificación como leída (update_one) y guarda cuándo se leyó.
+
+    Solo cambia las que estaban sin leer, así no se pisa la fecha_lectura original.
+    Devuelve True si se marcó.
+    """
+    resultado = db['notificaciones'].update_one(
+        {'_id': notificacion_id, 'leida': False},
+        {'$set': {'leida': True, 'fecha_lectura': datetime.now()}})
+    return resultado.modified_count == 1
+
+
+def marcar_todas_leidas(db):
+    """Marca TODAS las notificaciones sin leer como leídas (update_many).
+
+    Devuelve cuántas se marcaron.
+    """
+    resultado = db['notificaciones'].update_many(
+        {'leida': False},
+        {'$set': {'leida': True, 'fecha_lectura': datetime.now()}})
+    return resultado.modified_count
+
+
 def crear_indices(db):
     """Crea los índices de 'notificaciones'. Si ya existen, no hace nada."""
-    db['notificaciones'].create_index([('fecha', DESCENDING)], name='fecha_desc')
+    coleccion = db['notificaciones']
+    coleccion.create_index([('fecha', DESCENDING)], name='fecha_desc')
+    # Índice TTL: borra cada notificación DIAS_RETENCION días después de fecha_lectura.
+    # Las que no tienen fecha_lectura (sin leer) no se borran nunca.
+    coleccion.create_index('fecha_lectura', name='leidas_ttl',
+                           expireAfterSeconds=DIAS_RETENCION * 24 * 60 * 60)
 
 
 def registrar_notificacion(db, tipo, mensaje, pedido_id, datos=None):

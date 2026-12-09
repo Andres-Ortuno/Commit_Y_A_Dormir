@@ -13,7 +13,7 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Mesas | Crear, listar, editar y eliminar mesas (número, capacidad, estado) |
 | Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) con foto. Búsqueda por nombre y rango de precio |
 | Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
-| Notificaciones | Bandeja con las más recientes primero (10 por página) y contador de no leídas en el menú |
+| Notificaciones | Bandeja con las más recientes primero (10 por página), contador de no leídas en el menú, filtros por tipo y estado, y marcar como leídas. Las leídas se eliminan solas a los 30 días |
 
 ## Requisitos
 
@@ -77,7 +77,7 @@ app.py              arranca la app, registra las rutas y la página 404
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
-seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video)
+seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video). Con `--vencidas` agrega 3 que el TTL borra en un minuto
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
@@ -94,7 +94,7 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
-| `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
+| `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, fecha_lectura (solo cuando se lee), datos (campos propios de cada tipo) |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
 
 ## Ejemplo de documento de la colección `notificaciones`
@@ -123,8 +123,9 @@ Cada tipo de notificación trae sus propios campos dentro de `datos` (por ejempl
 | Colección | Índice | Para qué sirve |
 |---|---|---|
 | `notificaciones` | `fecha_desc` (campo `fecha`, de más nueva a más antigua) | Mostrar las notificaciones más recientes primero sin ordenar toda la colección |
+| `notificaciones` | `leidas_ttl` (TTL sobre `fecha_lectura`, 30 días) | MongoDB elimina solo cada notificación 30 días después de haberse leído. Las que están sin leer nunca se borran |
 
-El índice se crea solo al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
+Los índices se crean solos al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
 
 ## Documentación
 

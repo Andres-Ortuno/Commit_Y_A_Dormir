@@ -106,6 +106,16 @@ Estas notificaciones se revisan en MongoDB Atlas: Data Explorer, base `restauran
 | NO-12 | Contador en el menú | Mirar el menú en cualquier sección (Clientes, Platos, Pedidos...) | "Notificaciones" muestra un número rojo con la cantidad de no leídas. Al crear un pedido y recargar, el número sube en 1 | | |
 | NO-13 | Sin notificaciones sin leer | Con la colección vacía (o con todas marcadas como leídas en Atlas), mirar el menú | "Notificaciones" aparece sin ningún número | | |
 | NO-14 | Notificación de un pedido eliminado | Eliminar un pedido que tenga notificaciones y abrir la bandeja | Las notificaciones siguen ahí y en lugar de "Ver pedido" dicen "(pedido eliminado)" | | |
+| NO-15 | Marcar una como leída | En la bandeja pulsar "Marcar como leída" en una notificación "Nueva" | Vuelve a la bandeja. La notificación ya no dice "Nueva", muestra "Leída el ..." y el número del menú baja en 1. En Atlas el documento tiene `leida` true y `fecha_lectura` | | |
+| NO-16 | Marcar todas como leídas | Pulsar "Marcar todas como leídas" | Todas pasan a leídas, el número desaparece del menú y el botón ya no se muestra. En Atlas todas tienen `fecha_lectura` | | |
+| NO-17 | Se conserva la página y el filtro | Filtrar por "Sin leer", ir a la página 2 y marcar una como leída | Vuelve a la misma página y con el mismo filtro | | |
+| NO-18 | Filtrar por tipo | Elegir "Nuevo pedido" en Tipo y pulsar Filtrar | Solo aparecen notificaciones de ese tipo. La paginación y "Página X de Y" respetan el filtro | | |
+| NO-19 | Filtrar por estado de lectura | Elegir "Sin leer" y filtrar; luego "Leídas" | Con "Sin leer" todas dicen "Nueva"; con "Leídas" ninguna | | |
+| NO-20 | Filtros combinados | Elegir tipo "Cambio de estado" y estado "Sin leer" | Solo aparecen las que cumplen las dos condiciones y se indica cuántos resultados hay | | |
+| NO-21 | Filtros sin resultados y limpiar | Combinar filtros que no coincidan con nada y luego pulsar Limpiar | Primero el mensaje "No hay notificaciones con estos filtros."; luego vuelve la lista completa | | |
+| NO-22 | Índice TTL | En Atlas, colección `notificaciones`, pestaña Indexes | Existe `leidas_ttl` sobre `fecha_lectura` con `expireAfterSeconds` 2592000 (30 días) | | |
+| NO-23 | Las no leídas no se eliminan | En Atlas revisar una notificación sin leer | No tiene el campo `fecha_lectura`, así que el TTL no la toca aunque tenga más de 30 días | | |
+| NO-24 | Eliminación automática | Ejecutar `python seed_notificaciones.py --vencidas`, abrir la bandeja y esperar 2 minutos antes de recargar | Las 3 notificaciones "vencida de ejemplo" desaparecen solas | | |
 
 ## General
 
