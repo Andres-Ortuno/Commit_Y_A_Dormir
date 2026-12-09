@@ -79,18 +79,6 @@ main { flex: 1; }
     border-top: 1px solid #e6ddd3;
 }
 
-/* Reseñas */
-.estrellas { color: var(--color-principal-oscuro); }
-.comentario { white-space: pre-line; overflow-wrap: anywhere; }
-.responder { color: var(--color-principal-oscuro); cursor: pointer; }
-.hilo {
-    list-style: none;
-    margin: 0.75rem 0 0;
-    padding-left: 1rem;
-    border-left: 3px solid #e8a087;
-}
-.hilo > li + li { margin-top: 0.75rem; }
-
 /* Página 404 */
 .pagina-error {
     min-height: 50vh;
@@ -104,4 +92,66 @@ main { flex: 1; }
     font-weight: 800;
     line-height: 1;
     color: var(--color-principal);
+}
+
+/* Tabla de pedidos con filas en las que se puede hacer clic */
+.fila-click { cursor: pointer; }
+.fila-click:hover > td { background-color: rgba(180, 83, 60, 0.07); }
+
+/* Imágenes de los platos */
+.img-plato {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    display: block;
+}
+
+.img-vacia { background-color: #ece4da; }
+
+.img-plato-grande {
+    max-width: 220px;
+    max-height: 220px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+/* Tablero de la página de inicio */
+.barra-plato { background-color: var(--color-principal); }
+
+.grafico-horas {
+    display: flex;
+    gap: 3px;
+}
+
+.grafico-horas .col-hora { flex: 1; text-align: center; min-width: 0; }
+
+.grafico-horas .area-barra {
+    height: 130px;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 1px solid #d8cdc0;
+}
+
+.barra-hora {
+    width: 100%;
+    background-color: #e0b3a4;
+    border-radius: 3px 3px 0 0;
+    min-height: 2px;
+}
+
+.barra-hora.pico { background-color: var(--color-principal); }
+
+.etq-hora { font-size: 0.65rem; color: #6c757d; height: 1rem; }
+/* Bandeja de notificaciones */
+.notificacion-nueva { border-left: 4px solid var(--color-principal); }
+
+.pagination {
+    --bs-pagination-color: var(--color-principal-oscuro);
+    --bs-pagination-hover-color: var(--color-principal-oscuro);
+    --bs-pagination-focus-color: var(--color-principal-oscuro);
+    --bs-pagination-active-bg: var(--color-principal);
+    --bs-pagination-active-border-color: var(--color-principal);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(180, 83, 60, 0.25);
 }
