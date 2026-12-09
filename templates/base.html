@@ -8,11 +8,15 @@
     <link href="{{ url_for('static', filename='css/estilos.css') }}" rel="stylesheet">
 </head>
 <body>
-    {% macro enlace(seccion, etiqueta) %}
+    {% macro enlace(seccion, etiqueta, contador=0) %}
     {% set activo = (request.endpoint or '').startswith(seccion ~ '.') %}
     <li class="nav-item">
         <a class="nav-link{{ ' active' if activo }}" {% if activo %}aria-current="page"{% endif %}
-           href="{{ url_for(seccion ~ '.listar') }}">{{ etiqueta }}</a>
+           href="{{ url_for(seccion ~ '.listar') }}">{{ etiqueta }}
+            {% if contador %}
+            <span class="badge rounded-pill text-bg-danger ms-1">{{ '99+' if contador > 99 else contador }}<span class="visually-hidden"> sin leer</span></span>
+            {% endif %}
+        </a>
     </li>
     {% endmacro %}
 
@@ -30,6 +34,7 @@
                     {{ enlace('platos', 'Platos') }}
                     {{ enlace('pedidos', 'Pedidos') }}
                     {{ enlace('reportes', 'Reportes') }}
+                    {{ enlace('notificaciones', 'Notificaciones', no_leidas) }}
                 </ul>
             </div>
         </div>

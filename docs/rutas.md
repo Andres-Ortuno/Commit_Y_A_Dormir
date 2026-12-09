@@ -92,6 +92,14 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 ## Tablero de inicio
 
 El tablero de `/` lee el documento guardado en `reportes_platos`; no calcula nada al abrir la página. Si todavía no se generó, muestra un aviso y el botón "Actualizar tablero". Si no hay conexión con la base de datos, el inicio se muestra igual con un aviso. Archivos: `models/reporte_platos.py`, `routes/reportes.py` y `templates/_tablero.html`.
+## Notificaciones
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET | `/notificaciones/` | Bandeja: las notificaciones más recientes primero, de 10 en 10 |
+| GET | `/notificaciones/?pagina=2` | Muestra la página pedida. Si la página no existe muestra la última; si no es un número, la primera |
+
+Cada notificación indica su tipo, el mensaje, la fecha, si es nueva (sin leer) y un enlace al pedido, que se reemplaza por "(pedido eliminado)" cuando el pedido ya no existe. El menú superior muestra en todas las páginas cuántas notificaciones siguen sin leer (hasta "99+"). Archivo: `routes/notificaciones.py`.
 
 ## Búsquedas
 

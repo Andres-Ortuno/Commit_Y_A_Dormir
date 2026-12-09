@@ -15,6 +15,7 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
 | Inicio | Tablero con el top 5 de platos más vendidos y los pedidos por hora (hora pico), con gráficos sencillos y botón "Actualizar tablero" |
 | Reportes | Reporte de ventas por día (total, cantidad de pedidos, ticket promedio y ventas por categoría). Se calcula con un pipeline de agregación y se guarda por fecha. Botón "Actualizar reporte" con rango de fechas |
+| Notificaciones | Bandeja con las más recientes primero (10 por página) y contador de no leídas en el menú |
 
 ## Requisitos
 
@@ -78,6 +79,7 @@ app.py              arranca la app, registra las rutas, el tablero de inicio y l
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
+seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video)
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido, notificación, reporte de ventas)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
