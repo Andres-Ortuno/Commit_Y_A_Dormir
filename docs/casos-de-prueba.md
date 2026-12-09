@@ -86,6 +86,42 @@ Cómo usar este documento: seguir los pasos de cada caso, comparar con el result
 | PE-16 | Rango de total | Total mínimo 85 y máximo 100. Buscar | Aparece solo el pedido de 94.00 | | |
 | PE-17 | Búsqueda y estado juntos | Pulsar "Entregado" y luego buscar "luis" | Aparece el pedido de Luis. Al pulsar otro estado se conserva la búsqueda | | |
 
+## Reportes de ventas
+
+Con los datos de `seed.py`: pedido del 20/11/2026 (94.00, Plato fuerte 70 y Postre 24) y pedido del 21/11/2026 (80.00, Plato fuerte 60 y Entrada 20).
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |
+|---|---|---|---|---|---|
+| RV-01 | Ver la página vacía | Entrar a Reportes antes de generar nada | Aparece el formulario, el mensaje "No hay reportes guardados en este rango" y "todavía no se ha generado ningún reporte" | | |
+| RV-02 | Generar un rango | Desde 20/11/2026 hasta 21/11/2026. Pulsar "Actualizar reporte" | Mensaje "2 día(s) calculados". El 20/11 muestra 1 pedido, total 94.00, ticket 94.00; el 21/11 muestra 1 pedido, total 80.00, ticket 80.00 | | |
+| RV-03 | Ventas por categoría | Revisar las columnas de categoría del caso RV-02 | 20/11: Plato fuerte 70.00 y Postre 24.00. 21/11: Plato fuerte 60.00 y Entrada 20.00. El resto en 0.00 | | |
+| RV-04 | Hora de última actualización | Revisar el texto sobre la tabla | Muestra "Última actualización: dd/mm/aaaa hh:mm:ss" con la hora actual | | |
+| RV-05 | Actualizar sin duplicar | Pulsar "Actualizar reporte" otra vez con el mismo rango y revisar `reportes_ventas` en Atlas | Sigue habiendo un solo documento por día y la hora de actualización cambió | | |
+| RV-06 | El reporte se recalcula | Crear un pedido nuevo con fecha de hoy, generar un rango que incluya hoy | El reporte de hoy refleja el pedido nuevo | | |
+| RV-07 | Rango sin pedidos | Desde 01/01/2026 hasta 03/01/2026. Pulsar "Actualizar reporte" | Sin errores. Se ven 3 filas con todo en 0.00 y el aviso "No hubo pedidos en este rango" | | |
+| RV-08 | Fechas incompletas | Borrar la fecha final y enviar (con las herramientas del navegador si el campo es obligatorio) | No se guarda. Mensaje "Elige la fecha de inicio y la fecha final." | | |
+| RV-09 | Inicio posterior al final | Desde 22/11/2026 hasta 20/11/2026. Pulsar "Actualizar reporte" | No se guarda. Mensaje de que la fecha de inicio no puede ser posterior a la final | | |
+| RV-10 | Rango demasiado largo | Desde 01/01/2020 hasta 01/01/2026. Pulsar "Actualizar reporte" | No se guarda. Mensaje de que el rango no puede pasar de 366 días | | |
+| RV-11 | Ver guardados | Cambiar las fechas y pulsar "Ver guardados" | Se muestran solo los reportes ya guardados dentro de ese rango, sin recalcular | | |
+| RV-12 | Índice único por fecha | En Atlas abrir `reportes_ventas`, pestaña Indexes | Existe el índice `fecha_unica` (único) sobre `fecha` | | |
+
+## Tablero de inicio (platos más vendidos y horas pico)
+
+Con los datos de `seed.py`: pedido de 13:30 (Silpancho x2 y Api con pastel x2) y pedido de 20:00 (Pique macho x1 y Sopa de maní x1).
+
+| ID | Caso | Pasos | Resultado esperado | Resultado obtenido | Pasó |
+|---|---|---|---|---|---|
+| TB-01 | Tablero sin generar | Entrar a `/` antes de pulsar el botón | Aviso "Todavía no se ha generado el tablero" y botón "Actualizar tablero" | | |
+| TB-02 | Generar el tablero | Pulsar "Actualizar tablero" | Vuelve al inicio y se ven el top de platos, el gráfico por hora y la fecha y hora de la última actualización | | |
+| TB-03 | Orden del top | Revisar el top de platos | 1. Silpancho (2 vendidos, 70.00), 2. Api con pastel (2, 24.00), 3. Pique macho (1, 60.00), 4. Sopa de maní (1, 20.00). Los empates en cantidad se ordenan por ingresos | | |
+| TB-04 | Máximo 5 platos | Crear pedidos con los 5 platos disponibles y uno más nuevo; actualizar | El top muestra como máximo 5 platos | | |
+| TB-05 | Horas con $hour | Revisar el gráfico por hora | Barras en las 13 y las 20 horas (1 pedido cada una). El resto de las 24 horas en cero | | |
+| TB-06 | Hora pico | Crear dos pedidos más a las 13 h y actualizar | Se indica "Hora pico: 13:00" y su barra se ve en color fuerte | | |
+| TB-07 | Resultado guardado | En Atlas abrir `reportes_platos` | Un documento con `_id` "ultimo", `top_platos`, `ventas_por_hora` (24 elementos) y `generado_en` | | |
+| TB-08 | Actualizar no duplica | Pulsar "Actualizar tablero" dos veces y revisar `reportes_platos` | Sigue habiendo un solo documento y `generado_en` cambió | | |
+| TB-09 | Sin pedidos | Eliminar todos los pedidos y pulsar "Actualizar tablero" | Sin errores. Aviso de que no hay platos vendidos y todas las horas en cero | | |
+| TB-10 | Barras proporcionales | Comparar las barras del top | La barra del plato más vendido ocupa todo el ancho y las demás son proporcionales a su cantidad | | |
+
 ## Notificaciones
 
 Estas notificaciones se revisan en MongoDB Atlas: Data Explorer, base `restaurante_db`, colección `notificaciones`.
