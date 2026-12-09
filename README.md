@@ -17,6 +17,7 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Inicio | Tablero con el top 5 de platos más vendidos y los pedidos por hora (hora pico), con gráficos sencillos y botón "Actualizar tablero" |
 | Reportes | Reporte de ventas por día (total, cantidad de pedidos, ticket promedio y ventas por categoría). Se calcula con un pipeline de agregación y se guarda por fecha. Botón "Actualizar reporte" con rango de fechas |
 | Notificaciones | Bandeja con las más recientes primero (10 por página) y contador de no leídas en el menú |
+| Reseñas | Calificar un plato de 1 a 5 estrellas con comentario (una por cliente y plato), editar, eliminar e hilo de respuestas de hasta 2 niveles |
 
 ## Requisitos
 
@@ -102,6 +103,7 @@ docs/               documentación de rutas y casos de prueba
 | `reportes_ventas` | fecha (día), total_ventas, cantidad_pedidos, ticket_promedio, ventas_por_categoria, actualizado_en |
 | `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
 | `imagenes` | plato_id, tipo (formato), datos (la imagen, guardada en la propia base de datos) |
+| `resenas` | plato_id, cliente_id, estrellas, comentario, fecha, respuestas (_id, autor, texto, fecha y sus propias respuestas). Índice único (plato_id, cliente_id) |
 
 ## Ejemplo de documento de la colección `notificaciones`
 

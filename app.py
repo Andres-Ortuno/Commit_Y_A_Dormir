@@ -11,6 +11,7 @@ from routes.platos import platos_bp
 from routes.notificaciones import notificaciones_bp
 from routes.pedidos import pedidos_bp
 from routes.reportes import datos_tablero, reportes_bp
+from routes.resenas import resenas_bp
 
 app = Flask(__name__)
 
@@ -21,6 +22,7 @@ app.register_blueprint(platos_bp)
 app.register_blueprint(pedidos_bp)
 app.register_blueprint(reportes_bp)
 app.register_blueprint(notificaciones_bp)
+app.register_blueprint(resenas_bp)
 
 
 @app.context_processor

@@ -109,7 +109,11 @@ def _mostrar_lista(db):
                'precio_min': request.args.get('precio_min', '').strip(),
                'precio_max': request.args.get('precio_max', '').strip()}
     hay_filtro = bool(q or minimo is not None or maximo is not None)
-    return render_template('platos/lista.html', platos=platos, total=total,
+    # Promedio y cantidad de reseñas de cada plato, en una sola consulta
+    resumen = {r['_id']: r for r in db['resenas'].aggregate([
+        {'$group': {'_id': '$plato_id', 'promedio': {'$avg': '$estrellas'}, 'cantidad': {'$sum': 1}}}
+    ])}
+    return render_template('platos/lista.html', platos=platos, total=total, resumen=resumen,
                            filtros=filtros, avisos=avisos, hay_filtro=hay_filtro)
 
 
@@ -224,6 +228,7 @@ def eliminar(plato_id):
     if request.method == 'POST' and bloqueo is None:
         db['platos'].delete_one({'_id': oid})
         db['imagenes'].delete_many({'plato_id': oid})
+        db['resenas'].delete_many({'plato_id': oid})
         return redirect(url_for('platos.listar'))
 
     return render_template('confirmar_eliminar.html', titulo='Eliminar plato',

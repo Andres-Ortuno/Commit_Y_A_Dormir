@@ -65,6 +65,20 @@ En las cuatro secciones, el botón **Eliminar** lleva a `.../<id>/eliminar`.
 
 **Imágenes:** formatos JPG, PNG, GIF o WEBP, máximo 2 MB. El formato se comprueba por el contenido del archivo, no por su nombre. La imagen se guarda en MongoDB (colección `imagenes`), así que todo el equipo la ve sin copiar archivos. Si se borra el plato, se borra también su imagen. Archivo: `routes/platos.py`.
 
+## Reseñas
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| GET, POST | `/platos/<id>/resenas/` | Reseñas del plato y publicación. 409 si el cliente ya reseñó el plato |
+| GET, POST | `/platos/<id>/resenas/<resena_id>/editar` | Cambia estrellas y comentario |
+| GET, POST | `/platos/<id>/resenas/<resena_id>/eliminar` | Confirmación (GET) y borrado (POST) de la reseña y su hilo |
+| POST | `/platos/<id>/resenas/<resena_id>/respuestas` | Responde a una reseña (`$push`) |
+| POST | `/platos/<id>/resenas/<resena_id>/respuestas/<respuesta_id>/respuestas` | Responde a una respuesta (`$push`, 2.º nivel) |
+| GET, POST | `/platos/<id>/resenas/<resena_id>/respuestas/<respuesta_id>/eliminar` | Confirmación y borrado de la respuesta y las suyas (`$pull`) |
+| GET, POST | `/platos/<id>/resenas/<resena_id>/respuestas/<respuesta_id>/respuestas/<sub_id>/eliminar` | Confirmación y borrado de una respuesta de 2.º nivel (`$pull`) |
+
+**Validaciones:** estrellas de 1 a 5; comentario opcional de máximo 300 caracteres; en las respuestas, nombre (máximo 60) y texto (máximo 500) obligatorios. No hay inicio de sesión, así que no se comprueba quién edita o elimina. Archivo: `routes/resenas.py`.
+
 ## Pedidos
 
 | Método | Ruta | Qué hace |

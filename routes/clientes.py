@@ -128,6 +128,7 @@ def eliminar(cliente_id):
 
     if request.method == 'POST' and bloqueo is None:
         db['clientes'].delete_one({'_id': oid})
+        db['resenas'].delete_many({'cliente_id': oid})
         return redirect(url_for('clientes.listar'))
 
     return render_template('confirmar_eliminar.html', titulo='Eliminar cliente',
