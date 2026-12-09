@@ -1,0 +1,14 @@
+<div class="col-md-4">
+    <label class="form-label" for="estrellas">Estrellas</label>
+    <select class="form-select" id="estrellas" name="estrellas" required>
+        <option value="">Elige una calificación</option>
+        {% for n in range(max_estrellas, 0, -1) %}
+        <option value="{{ n }}" {{ 'selected' if form.estrellas == n|string }}>{{ '★' * n }} ({{ n }})</option>
+        {% endfor %}
+    </select>
+</div>
+<div class="col-12">
+    <label class="form-label" for="comentario">Comentario <span class="text-muted">(opcional, máximo {{ max_comentario }} caracteres)</span></label>
+    <textarea class="form-control" id="comentario" name="comentario" rows="3"
+              maxlength="{{ max_comentario }}">{{ form.comentario }}</textarea>
+</div>

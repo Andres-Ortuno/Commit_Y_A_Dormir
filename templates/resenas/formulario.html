@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar reseña - commit-y-a-dormir{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Editar reseña</h1>
+<p>Plato: <strong>{{ plato.nombre }}</strong> · Cliente: <strong>{{ autor }}</strong></p>
+
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('resenas.editar', plato_id=plato._id|string, resena_id=resena._id|string) }}"
+      class="row g-3" style="max-width: 640px;">
+    {% include 'resenas/_campos.html' %}
+    <div class="col-12">
+        <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('resenas.listar', plato_id=plato._id|string) }}">Cancelar</a>
+    </div>
+</form>
+{% endblock %}
