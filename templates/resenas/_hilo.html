@@ -22,13 +22,11 @@
 </details>
 {% endmacro %}
 
-{% macro mensaje(respuesta, accion_eliminar, confirmacion) %}
+{% macro mensaje(respuesta, enlace_eliminar) %}
 <div class="d-flex justify-content-between flex-wrap gap-2">
     <strong>{{ respuesta.autor }}</strong>
     <span class="small text-muted">{{ respuesta.fecha.strftime('%d/%m/%Y %H:%M') }}</span>
 </div>
 <p class="comentario mb-1">{{ respuesta.texto }}</p>
-<form method="post" action="{{ accion_eliminar }}" onsubmit="return confirm('{{ confirmacion }}');">
-    <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar respuesta</button>
-</form>
+<a class="btn btn-sm btn-outline-danger" href="{{ enlace_eliminar }}">Eliminar respuesta</a>
 {% endmacro %}

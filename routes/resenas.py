@@ -114,6 +114,13 @@ def _mostrar_formulario(plato, resena, autor, form, error=None):
     ), (400 if error else 200)
 
 
+def _confirmar(plato_id, titulo, pregunta, detalles):
+    """Página .../eliminar compartida por todo el proyecto. El POST va a la misma URL."""
+    return render_template('confirmar_eliminar.html', titulo=titulo, pregunta=pregunta,
+                           detalles=detalles, bloqueo=None, accion=request.path,
+                           volver=url_for('resenas.listar', plato_id=plato_id))
+
+
 # ---------- Rutas del CRUD ----------
 
 @resenas_bp.route('/', methods=['GET', 'POST'])
@@ -162,14 +169,21 @@ def editar(plato_id, resena_id):
     return _mostrar_formulario(plato, resena, autor, form)
 
 
-@resenas_bp.route('/<resena_id>/eliminar', methods=['POST'])
+@resenas_bp.route('/<resena_id>/eliminar', methods=['GET', 'POST'])
 def eliminar(plato_id, resena_id):
-    """Elimina la reseña (solo por POST, no por un enlace)."""
+    """DELETE: GET muestra la confirmación y POST elimina la reseña con su hilo."""
     db = dbConnection()
     plato = _buscar(db, 'platos', plato_id)
     resena = _buscar(db, 'resenas', resena_id, plato_id=plato['_id'])
-    db['resenas'].delete_one({'_id': resena['_id']})
-    return redirect(url_for('resenas.listar', plato_id=plato_id))
+
+    if request.method == 'POST':
+        db['resenas'].delete_one({'_id': resena['_id']})
+        return redirect(url_for('resenas.listar', plato_id=plato_id))
+
+    return _confirmar(plato_id, 'Eliminar reseña',
+                      '¿Seguro que quieres eliminar esta reseña de "%s"?' % plato.get('nombre', ''),
+                      ['Estrellas: %d' % resena['estrellas'],
+                       'Comentario: %s' % (resena.get('comentario') or '(sin comentario)')])
 
 
 # ---------- Hilo de respuestas (2 niveles) ----------
@@ -209,13 +223,18 @@ def responder_respuesta(plato_id, resena_id, respuesta_id):
     return _responder(plato_id, resena_id, respuesta_id)
 
 
-@resenas_bp.route('/<resena_id>/respuestas/<respuesta_id>/eliminar', methods=['POST'])
+@resenas_bp.route('/<resena_id>/respuestas/<respuesta_id>/eliminar', methods=['GET', 'POST'])
 def eliminar_respuesta(plato_id, resena_id, respuesta_id):
-    """Quita con $pull una respuesta de primer nivel (y sus sub-respuestas)."""
+    """GET confirma; POST quita con $pull la respuesta de primer nivel y sus sub-respuestas."""
     db = dbConnection()
     plato = _buscar(db, 'platos', plato_id)
     resena = _buscar(db, 'resenas', resena_id, plato_id=plato['_id'])
     respuesta = _buscar_respuesta(resena.get('respuestas', []), respuesta_id)
+
+    if request.method != 'POST':
+        return _confirmar(plato_id, 'Eliminar respuesta',
+                          '¿Seguro que quieres eliminar esta respuesta y las que tiene debajo?',
+                          ['Autor: %s' % respuesta['autor'], 'Respuesta: %s' % respuesta['texto']])
 
     db['resenas'].update_one({'_id': resena['_id']},
                              {'$pull': {'respuestas': {'_id': respuesta['_id']}}})
@@ -223,14 +242,19 @@ def eliminar_respuesta(plato_id, resena_id, respuesta_id):
 
 
 @resenas_bp.route('/<resena_id>/respuestas/<respuesta_id>/respuestas/<sub_id>/eliminar',
-                  methods=['POST'])
+                  methods=['GET', 'POST'])
 def eliminar_subrespuesta(plato_id, resena_id, respuesta_id, sub_id):
-    """Quita con $pull una respuesta de segundo nivel."""
+    """GET confirma; POST quita con $pull una respuesta de segundo nivel."""
     db = dbConnection()
     plato = _buscar(db, 'platos', plato_id)
     resena = _buscar(db, 'resenas', resena_id, plato_id=plato['_id'])
     padre = _buscar_respuesta(resena.get('respuestas', []), respuesta_id)
     sub = _buscar_respuesta(padre.get('respuestas', []), sub_id)
+
+    if request.method != 'POST':
+        return _confirmar(plato_id, 'Eliminar respuesta',
+                          '¿Seguro que quieres eliminar esta respuesta?',
+                          ['Autor: %s' % sub['autor'], 'Respuesta: %s' % sub['texto']])
 
     db['resenas'].update_one({'_id': resena['_id'], 'respuestas._id': padre['_id']},
                              {'$pull': {'respuestas.$.respuestas': {'_id': sub['_id']}}})

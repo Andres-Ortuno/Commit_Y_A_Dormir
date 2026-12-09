@@ -53,11 +53,8 @@
         {% if r.comentario %}<p class="comentario mb-2">{{ r.comentario }}</p>{% endif %}
         <a class="btn btn-sm btn-outline-primary"
            href="{{ url_for('resenas.editar', plato_id=plato._id|string, resena_id=r._id|string) }}">Editar</a>
-        <form class="d-inline" method="post"
-              action="{{ url_for('resenas.eliminar', plato_id=plato._id|string, resena_id=r._id|string) }}"
-              onsubmit="return confirm('¿Eliminar esta reseña?');">
-            <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-        </form>
+        <a class="btn btn-sm btn-outline-danger"
+           href="{{ url_for('resenas.eliminar', plato_id=plato._id|string, resena_id=r._id|string) }}">Eliminar</a>
 
         {% set pid = plato._id|string %}
         {% set rid = r._id|string %}
@@ -70,8 +67,7 @@
             {% set sid = resp._id|string %}
             <li>
                 {{ hilo.mensaje(resp,
-                                url_for('resenas.eliminar_respuesta', plato_id=pid, resena_id=rid, respuesta_id=sid),
-                                '¿Eliminar esta respuesta y las que tiene debajo?') }}
+                                url_for('resenas.eliminar_respuesta', plato_id=pid, resena_id=rid, respuesta_id=sid)) }}
                 {{ hilo.formulario(url_for('resenas.responder_respuesta', plato_id=pid, resena_id=rid, respuesta_id=sid), sid,
                                    'Responder a ' ~ resp.autor, borrador, max_autor, max_respuesta) }}
                 {% if resp.get('respuestas') %}
@@ -80,8 +76,7 @@
                     <li>
                         {{ hilo.mensaje(sub,
                                         url_for('resenas.eliminar_subrespuesta', plato_id=pid, resena_id=rid,
-                                                respuesta_id=sid, sub_id=sub._id|string),
-                                        '¿Eliminar esta respuesta?') }}
+                                                respuesta_id=sid, sub_id=sub._id|string)) }}
                     </li>
                     {% endfor %}
                 </ul>

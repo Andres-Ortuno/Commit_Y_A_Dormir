@@ -8,19 +8,48 @@
     <a class="btn btn-primary" href="{{ url_for('platos.nuevo') }}">Nuevo plato</a>
 </div>
 
-{% if error %}
-<div class="alert alert-danger">{{ error }}</div>
-{% endif %}
+<form class="row g-2 align-items-end mb-3" method="get" action="{{ url_for('platos.listar') }}">
+    <div class="col-md-4">
+        <label class="form-label" for="q">Buscar por nombre</label>
+        <input class="form-control" type="search" id="q" name="q" value="{{ filtros.q }}" placeholder="Ej: sopa">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="precio_min">Precio mínimo</label>
+        <input class="form-control" type="number" step="0.01" min="0" id="precio_min" name="precio_min" value="{{ filtros.precio_min }}">
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="precio_max">Precio máximo</label>
+        <input class="form-control" type="number" step="0.01" min="0" id="precio_max" name="precio_max" value="{{ filtros.precio_max }}">
+    </div>
+    <div class="col-md-4">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+        {% if hay_filtro %}<a class="btn btn-outline-secondary" href="{{ url_for('platos.listar') }}">Limpiar</a>{% endif %}
+    </div>
+</form>
+
+{% for aviso in avisos %}
+<div class="alert alert-warning">{{ aviso }}</div>
+{% endfor %}
+
+{% if hay_filtro %}<p class="text-muted">{{ platos|length }} de {{ total }} platos</p>{% endif %}
 
 {% if platos %}
 <div class="table-responsive">
     <table class="table align-middle">
         <thead>
-            <tr><th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th>Disponible</th><th>Reseñas</th><th></th></tr>
+            <tr><th></th><th>Plato</th><th>Categoría</th><th class="text-end">Precio</th><th>Disponible</th><th>Reseñas</th><th></th></tr>
         </thead>
         <tbody>
             {% for p in platos %}
             <tr>
+                <td style="width: 72px;">
+                    {% if p.get('tiene_imagen') %}
+                    <img class="img-plato" src="{{ url_for('platos.imagen', plato_id=p._id|string, v=p.get('imagen_v', 0)) }}"
+                         alt="Foto de {{ p.nombre }}" loading="lazy">
+                    {% else %}
+                    <div class="img-plato img-vacia" aria-hidden="true"></div>
+                    {% endif %}
+                </td>
                 <td>
                     {{ p.nombre }}
                     {% if p.descripcion %}<div class="small text-muted">{{ p.descripcion }}</div>{% endif %}
@@ -47,16 +76,15 @@
                 </td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('platos.editar', plato_id=p._id|string) }}">Editar</a>
-                    <form class="d-inline" method="post" action="{{ url_for('platos.eliminar', plato_id=p._id|string) }}"
-                          onsubmit="return confirm('¿Eliminar este plato?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                    </form>
+                    <a class="btn btn-sm btn-outline-danger" href="{{ url_for('platos.eliminar', plato_id=p._id|string) }}">Eliminar</a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{% elif hay_filtro %}
+<div class="alert alert-secondary">No hay platos que coincidan con la búsqueda.</div>
 {% else %}
 <div class="alert alert-secondary">Todavía no hay platos. Crea el primero con "Nuevo plato".</div>
 {% endif %}

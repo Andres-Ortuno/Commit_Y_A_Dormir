@@ -11,8 +11,8 @@ from database import dbConnection
 def seed():
     db = dbConnection()
 
-    # Limpiar colecciones (las reseñas apuntan a platos y clientes que se borran)
-    for nombre in ["platos", "mesas", "clientes", "pedidos", "resenas"]:
+    # Limpiar colecciones
+    for nombre in ["platos", "mesas", "clientes", "pedidos", "reportes_ventas", "reportes_platos", "resenas"]:
         db[nombre].delete_many({})
 
     # 1. Platos (menú)
