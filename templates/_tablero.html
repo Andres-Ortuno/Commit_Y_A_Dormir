@@ -1,0 +1,59 @@
+<hr class="my-4">
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+    <h2 class="h4 mb-0">Platos más vendidos y horas pico</h2>
+    <form method="post" action="{{ url_for('reportes.actualizar_platos') }}">
+        <button class="btn btn-primary btn-sm" type="submit">Actualizar tablero</button>
+    </form>
+</div>
+
+{% if tablero is none %}
+<div class="alert alert-warning mt-3">No se pudo leer el tablero porque no hay conexión con la base de datos.</div>
+
+{% elif not tablero.generado_en %}
+<div class="alert alert-secondary mt-3">Todavía no se ha generado el tablero. Pulsa "Actualizar tablero" para calcularlo.</div>
+
+{% else %}
+<p class="text-muted small">Última actualización: {{ tablero.generado_en.strftime('%d/%m/%Y %H:%M:%S') }}</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h3 class="h6">Top 5 de platos</h3>
+        {% if tablero.top_platos %}
+        {% for p in tablero.top_platos %}
+        <div class="mb-3">
+            <div class="d-flex justify-content-between small">
+                <span class="fw-semibold">{{ loop.index }}. {{ p.nombre }}</span>
+                <span>{{ p.cantidad }} vendidos · {{ '%.2f'|format(p.ingresos) }}</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="{{ p.nombre }}"
+                 aria-valuenow="{{ p.cantidad }}" aria-valuemin="0">
+                <div class="progress-bar barra-plato" style="width: {{ p.pct }}%"></div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="alert alert-secondary">Todavía no hay platos vendidos.</div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-6">
+        <h3 class="h6">Pedidos por hora</h3>
+        {% if tablero.max_pedidos %}
+        <p class="small mb-2">Hora pico: <strong>{{ tablero.horas_pico|join(', ') }}</strong>
+            ({{ tablero.max_pedidos }} pedido(s))</p>
+        {% else %}
+        <p class="small text-muted mb-2">Todavía no hay pedidos: todas las horas están en cero.</p>
+        {% endif %}
+        <div class="grafico-horas" role="img" aria-label="Pedidos por hora del día">
+            {% for h in tablero.horas %}
+            <div class="col-hora" title="{{ '%02d'|format(h.hora) }}:00 · {{ h.pedidos }} pedido(s) · {{ '%.2f'|format(h.ingresos) }}">
+                <div class="area-barra"><div class="barra-hora{{ ' pico' if h.pico }}" style="height: {{ h.pct }}%"></div></div>
+                <div class="etq-hora">{{ h.hora if h.hora % 2 == 0 else '' }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="small text-muted mt-1 mb-0">Hora del día (0 a 23). En color fuerte, la hora pico.</p>
+    </div>
+</div>
+{% endif %}

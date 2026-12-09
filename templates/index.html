@@ -11,5 +11,8 @@
     <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('mesas.listar') }}">Mesas</a></div>
     <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('platos.listar') }}">Platos</a></div>
     <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('clientes.listar') }}">Clientes</a></div>
+    <div class="col"><a class="btn btn-outline-dark w-100" href="{{ url_for('reportes.listar') }}">Reporte de ventas</a></div>
 </div>
+
+{% include '_tablero.html' %}
 {% endblock %}

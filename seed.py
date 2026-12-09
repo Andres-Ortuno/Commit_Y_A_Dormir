@@ -12,7 +12,7 @@ def seed():
     db = dbConnection()
 
     # Limpiar colecciones
-    for nombre in ["platos", "mesas", "clientes", "pedidos"]:
+    for nombre in ["platos", "mesas", "clientes", "pedidos", "reportes_ventas", "reportes_platos"]:
         db[nombre].delete_many({})
 
     # 1. Platos (menú)
