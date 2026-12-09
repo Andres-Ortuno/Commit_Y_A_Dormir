@@ -13,6 +13,7 @@ Hecha con **Python**, **Flask** y **MongoDB Atlas**, con plantillas **Jinja2** y
 | Mesas | Crear, listar, editar y eliminar mesas (número, capacidad, estado) |
 | Platos | Gestionar el menú (nombre, descripción, categoría, precio, disponibilidad) con foto. Búsqueda por nombre y rango de precio |
 | Pedidos | Crear pedidos eligiendo cliente, mesa y platos. El total se calcula solo. Filtro por estado, búsqueda por cliente y rango de total, y detalle completo al hacer clic en un pedido |
+| Notificaciones | Bandeja con las más recientes primero (10 por página), contador de no leídas en el menú, filtros por tipo y estado, y marcar como leídas. Las leídas se eliminan solas a los 30 días |
 | Inicio | Tablero con el top 5 de platos más vendidos y los pedidos por hora (hora pico), con gráficos sencillos y botón "Actualizar tablero" |
 | Reportes | Reporte de ventas por día (total, cantidad de pedidos, ticket promedio y ventas por categoría). Se calcula con un pipeline de agregación y se guarda por fecha. Botón "Actualizar reporte" con rango de fechas |
 | Notificaciones | Bandeja con las más recientes primero (10 por página) y contador de no leídas en el menú |
@@ -79,7 +80,7 @@ app.py              arranca la app, registra las rutas, el tablero de inicio y l
 database.py         conexión única a MongoDB (función dbConnection)
 seed.py             carga datos de ejemplo
 crear_indices.py    crea los índices de MongoDB (se puede ejecutar varias veces)
-seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video)
+seed_notificaciones.py   crea 25 notificaciones de ejemplo (solo para pruebas y para el video). Con `--vencidas` agrega 3 que el TTL borra en un minuto
 utils.py            funciones de apoyo para las búsquedas (sin tildes, rangos)
 models/             un archivo por entidad (cliente, mesa, plato, pedido, notificación, reporte de ventas)
 routes/             un archivo por entidad (Blueprint de Flask con el CRUD)
@@ -96,6 +97,7 @@ docs/               documentación de rutas y casos de prueba
 | `mesas` | numero, capacidad, estado (libre, ocupada, reservada) |
 | `platos` | nombre, descripcion, categoria, precio, disponible, tiene_imagen, imagen_v |
 | `pedidos` | cliente_id, mesa_id, items (plato_id, cantidad, precio_unitario), total, estado (pendiente, en preparación, entregado), fecha |
+| `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, fecha_lectura (solo cuando se lee), datos (campos propios de cada tipo) |
 | `reportes_platos` | top_platos (plato_id, nombre, cantidad, ingresos), ventas_por_hora (hora, pedidos, ingresos), generado_en |
 | `reportes_ventas` | fecha (día), total_ventas, cantidad_pedidos, ticket_promedio, ventas_por_categoria, actualizado_en |
 | `notificaciones` | tipo (pedido_creado o estado_cambiado), mensaje, pedido_id, leida, fecha, datos (campos propios de cada tipo) |
@@ -127,8 +129,9 @@ Cada tipo de notificación trae sus propios campos dentro de `datos` (por ejempl
 | Colección | Índice | Para qué sirve |
 |---|---|---|
 | `notificaciones` | `fecha_desc` (campo `fecha`, de más nueva a más antigua) | Mostrar las notificaciones más recientes primero sin ordenar toda la colección |
+| `notificaciones` | `leidas_ttl` (TTL sobre `fecha_lectura`, 30 días) | MongoDB elimina solo cada notificación 30 días después de haberse leído. Las que están sin leer nunca se borran |
 
-El índice se crea solo al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
+Los índices se crean solos al guardar la primera notificación después de arrancar la app. También se puede crear a mano con `python crear_indices.py`.
 
 ## Reporte de ventas por día (`reportes_ventas`)
 

@@ -98,8 +98,14 @@ El tablero de `/` lee el documento guardado en `reportes_platos`; no calcula nad
 |---|---|---|
 | GET | `/notificaciones/` | Bandeja: las notificaciones más recientes primero, de 10 en 10 |
 | GET | `/notificaciones/?pagina=2` | Muestra la página pedida. Si la página no existe muestra la última; si no es un número, la primera |
+| GET | `/notificaciones/?tipo=pedido_creado` | Filtra por tipo (`pedido_creado` o `estado_cambiado`) |
+| GET | `/notificaciones/?lectura=no_leidas` | Filtra por estado de lectura (`no_leidas` o `leidas`). Se puede combinar con `tipo` y `pagina` |
+| POST | `/notificaciones/<id>/leer` | Marca UNA notificación como leída (`update_one`) y guarda `fecha_lectura`. Vuelve a la misma página con los mismos filtros |
+| POST | `/notificaciones/leer-todas` | Marca TODAS las notificaciones sin leer como leídas (`update_many`). Vuelve a la misma página |
 
-Cada notificación indica su tipo, el mensaje, la fecha, si es nueva (sin leer) y un enlace al pedido, que se reemplaza por "(pedido eliminado)" cuando el pedido ya no existe. El menú superior muestra en todas las páginas cuántas notificaciones siguen sin leer (hasta "99+"). Archivo: `routes/notificaciones.py`.
+Cada notificación indica su tipo, el mensaje, la fecha, si es nueva (sin leer), cuándo se leyó y un enlace al pedido, que se reemplaza por "(pedido eliminado)" cuando el pedido ya no existe. El menú superior muestra en todas las páginas cuántas siguen sin leer (hasta "99+").
+
+**Eliminación automática:** MongoDB borra solo cada notificación 30 días después de la fecha en que se leyó (índice TTL `leidas_ttl` sobre `fecha_lectura`). Las que siguen sin leer no se borran nunca. Archivo: `routes/notificaciones.py`.
 
 ## Búsquedas
 
